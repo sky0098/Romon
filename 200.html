@@ -1,0 +1,43 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark light"><title>جعبه ابزار بازار رومون</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="styles.css"><style>.x-hark-acts{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style></head><body class="dark">
+<header class="x-head"><div class="top"><h1>جعبه ابزار بازار رومون</h1><div class="x-sbar"><input id="search" type="search" aria-label="جستجو" placeholder="جستجو: نماد، تب، ابزار…"></div><div class="x-tools"><button id="menuBtn">☰ ابزارها</button><button id="numBtn" aria-label="ارقام فارسی یا انگلیسی" title="ارقام فارسی/انگلیسی">۱۲۳</button><button id="fsBtn" aria-label="اندازه متن" title="اندازه متن">A±</button><button id="themeBtn" aria-label="تم روشن یا تیره" title="تم روشن/تیره">◐</button></div></div><div id="searchOut"></div><div id="ticker"></div><nav id="tabs" aria-label="بخش‌ها"></nav></header>
+<main id="view"></main><footer id="foot"></footer>
+<div id="sheet"><div class="in"><button id="sheetClose" class="x">✕ بستن</button><h3>۱۱۰ امکان جعبه ابزار</h3><ol id="featList"></ol></div></div>
+<div class="x-hark-acts" aria-hidden="true">
+<a class="btn" data-hark-action="ask-mood">تحلیل امروز با Hark</a>
+<a class="btn" data-hark-action="ask-radar">تحلیل پروژه‌ها با Hark</a>
+<a class="btn" data-hark-action="ask-gold">تحلیل طلا با Hark</a>
+<a class="btn" data-hark-action="ask-cement">تحلیل سیمان با Hark</a>
+<a class="btn" data-hark-action="ask-cert">تحلیل گواهی با Hark</a>
+<a class="btn" data-hark-action="ask-brief">بریفینگ کامل از Hark</a>
+<a class="btn" data-hark-action="ask-q-btc">سیگنال BTC ۵ دقیقه</a>
+<a class="btn" data-hark-action="ask-q-stock">بهترین سهم امروز</a>
+<a class="btn" data-hark-action="ask-q-coin">گواهی سکه بخرم؟</a>
+<a class="btn" data-hark-action="ask-q-cement">وضعیت سیمان</a>
+<a class="btn" data-hark-action="ask-q-alloc">تقسیم سرمایه بین ۴ بازار</a>
+</div>
+<script src="core.js"></script><script src="tabs1.js"></script><script src="tabs2.js"></script>
+<script>
+(function(){
+  var MAP={
+    "مشاور بازار: با توجه به حال امروز بازارها (کریپتو، طلا، دلار، بورس تهران) امروز چه کنم؟":"ask-mood",
+    "پروژه‌های رادار (ALGO, STRK, ZEC) را از نظر تکنولوژی، توکنومیکس، آنلاک و پتانسیل هولد بلندمدت تحلیل کن":"ask-radar",
+    "طلا را برای نوسان امروز و نگهداری بلندمدت تحلیل کن (انس، دلار، حباب سکه، سطوح حمایت و مقاومت)":"ask-gold",
+    "فروش ماهانه کارخانه‌های سیمان در کدال و اثر عرضه‌های بورس کالا را بررسی کن و بهترین سهم‌های سیمانی را بگو":"ask-cement",
+    "گواهی سپرده سکه و گواهی‌های بورس کالا را الان بخرم یا نه؟ حباب و روند را بررسی کن":"ask-cert",
+    "بریفینگ صبح امروز و گزارش بعد از بسته‌شدن بازار را برایم بنویس":"ask-brief",
+    "مشاور بازار: سیگنال BTC ۵ دقیقه":"ask-q-btc",
+    "مشاور بازار: بهترین سهم امروز":"ask-q-stock",
+    "مشاور بازار: گواهی سکه بخرم؟":"ask-q-coin",
+    "مشاور بازار: وضعیت سیمان":"ask-q-cement",
+    "مشاور بازار: تقسیم سرمایه بین ۴ بازار":"ask-q-alloc"
+  };
+  var base=window.ask;
+  window.ask=function(prompt){
+    var id=MAP[String(prompt).trim()];
+    var a=id&&document.querySelector('[data-hark-action="'+id+'"]');
+    if(a){a.removeAttribute("data-hark-state");a.click();return;}
+    if(base)base(prompt);
+  };
+})();
+</script>
+</body></html>

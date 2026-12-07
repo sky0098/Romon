@@ -542,7 +542,7 @@ footer#foot{max-width:var(--max);margin:0 auto;text-align:center;font-size:var(-
   :root{--tabs-h:0px}
   body{padding-bottom:calc(env(safe-area-inset-bottom) + var(--sp4))}
   .top{flex-wrap:nowrap;gap:var(--sp3)}
-  .top h1{flex:0 1 auto;font-size:1rem;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+  .top h1{flex:0 0 auto;font-size:1rem;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
   .x-sbar{order:0;flex:1 1 320px;max-width:560px}
   .x-tools{margin-inline-start:auto}
   /* tabs become the header's bottom row, with an underline indicator */

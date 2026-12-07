@@ -292,19 +292,19 @@ softUpdate=function(){ticker();const t=S.tab;if(t==="trade"){if($("#scanAt"))$("
  if(["dash","hold","macro","tse","ime","risk"].includes(t)){const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.nodeName)&&$("#view").contains(ae))return;patchView();}};
 
 /* ===== v4: IME deposit certificates tab ===== */
-const BCERT={asOf:"۱۵ آذر ۱۴۰۵، ۱۷:۵۹",value:"۳٫۵ همت",realIn:"+۵۵۵ میلیارد تومان",list:[
- {k:"gold",s:"GoldBar",n:"شمش طلا",u:"۰٫۱ گرم",pc:3415005,up:34150050,ul:"هر گرم",ch:-1.00,c30:2.18,val:"۲٫۹ همت",inv:332133814,invCh:-371752,grp:"m"},
- {k:"silver",s:"SilverBar",n:"شمش نقره",u:"۱ گرم",pc:436201,up:436201,ul:"هر گرم",ch:-0.84,c30:-3.92,val:"۲۶۶ میلیارد",inv:157883629,invCh:289849,grp:"m"},
- {k:"coin",s:"GoldCoin",n:"سکه طلا",u:"۱ سکه (قیمت جدید ÷۱۰۰۰)",pc:259200,up:259200,ul:"هر گواهی",ch:-0.76,c30:null,val:"۱۳۳ میلیارد",inv:481893000,invCh:-504000,grp:"m"},
- {k:"copper",s:"CopperCthd",n:"مس کاتد",u:"۱ کیلوگرم",pc:3035101,up:3035101,ul:"هر کیلو",ch:-0.97,c30:-2.66,val:"۶۲٫۷ میلیارد",inv:5981664,invCh:82,grp:"b"},
- {k:"bitumen",s:"Bitumen",n:"قیر",u:"۱ کیلوگرم",pc:107070,up:107070,ul:"هر کیلو",ch:-4.53,c30:-17.51,val:"۱۷٫۹ میلیارد",inv:11000000,invCh:1500000,grp:"i"},
- {k:"rebar",s:"SteelRebar",n:"میلگرد",u:"۱ کیلوگرم",pc:101000,up:101000,ul:"هر کیلو",ch:-3.93,c30:-2.69,val:"۱۲٫۲ میلیارد",inv:29588513,invCh:0,grp:"i"},
- {k:"pista",s:"PistaCL",n:"پسته",u:"۱ کیلوگرم",pc:3168908,up:3168908,ul:"هر کیلو",ch:-4.05,c30:-0.97,val:"۱۱٫۵ میلیارد",inv:136405,invCh:0,grp:"a"},
- {k:"zinc",s:"ZincIngot",n:"شمش روی",u:"۱ کیلوگرم",pc:745950,up:745950,ul:"هر کیلو",ch:-1.16,c30:-3,val:"۹٫۷ میلیارد",inv:2300417,invCh:0,grp:"b"},
- {k:"pellet",s:"IronOrePlt",n:"گندله سنگ آهن",u:"۱ کیلوگرم",pc:20900,up:20900,ul:"هر کیلو",ch:1.83,c30:1.57,val:"۸٫۲ میلیارد",inv:436887585,invCh:0,grp:"i"},
- {k:"cuco",s:"CopperCo",n:"کنسانتره مس",u:"—",pc:598512,up:598512,ul:"هر گواهی",ch:-4.68,c30:0,val:"۱٫۸ میلیارد",inv:10000000,invCh:0,grp:"b"},
- {k:"lead",s:"LeadIngot",n:"شمش سرب",u:"۱ کیلوگرم",pc:445000,up:445000,ul:"هر کیلو",ch:-3.07,c30:-4.63,val:"۱ میلیارد",inv:625834,invCh:0,grp:"b"},
- {k:"mox",s:"MOX",n:"اکسید مولیبدن",u:"—",pc:11912001,up:11912001,ul:"هر گواهی",ch:-0.18,c30:0,val:"۹۶۵ میلیون",inv:150000,invCh:0,grp:"b"}]};
+const BCERT={asOf:"۱۶ آذر ۱۴۰۵، ۱۵:۳۰",value:"۱٫۹ همت",realIn:"+۵۷۶ میلیارد تومان",list:[
+ {k:"gold",s:"GoldBar",n:"شمش طلا",u:"۰٫۱ گرم",pc:3445200,up:34452000,ul:"هر گرم",ch:1.09,c30:3.09,val:"۱٫۷ همت",inv:332059674,invCh:-65368,grp:"m"},
+ {k:"silver",s:"SilverBar",n:"شمش نقره",u:"۱ گرم",pc:433379,up:433379,ul:"هر گرم",ch:-0.26,c30:-4.54,val:"۱۳۰ میلیارد",inv:158334356,invCh:450728,grp:"m"},
+ {k:"coin",s:"GoldCoin",n:"سکه طلا",u:"۱ سکه (قیمت جدید ÷۱۰۰۰)",pc:260710,up:260710,ul:"هر گواهی",ch:0.54,c30:null,val:"۴۸٫۸ میلیارد",inv:481634000,invCh:-259000,grp:"m"},
+ {k:"copper",s:"CopperCthd",n:"مس کاتد",u:"۱ کیلوگرم",pc:3043214,up:3043214,ul:"هر کیلو",ch:-0.32,c30:-2.4,val:"۳۲٫۵ میلیارد",inv:5981613,invCh:-51,grp:"b"},
+ {k:"bitumen",s:"Bitumen",n:"قیر",u:"۱ کیلوگرم",pc:106900,up:106900,ul:"هر کیلو",ch:-0.53,c30:-17.64,val:"۷٫۴ میلیارد",inv:11000000,invCh:0,grp:"i"},
+ {k:"rebar",s:"SteelRebar",n:"میلگرد",u:"۱ کیلوگرم",pc:101903,up:101903,ul:"هر کیلو",ch:-0.07,c30:-1.82,val:"۶٫۴ میلیارد",inv:29588513,invCh:0,grp:"i"},
+ {k:"pista",s:"PistaCL",n:"پسته",u:"۱ کیلوگرم",pc:3140000,up:3140000,ul:"هر کیلو",ch:-0.98,c30:-1.88,val:"۱۳٫۷ میلیارد",inv:136405,invCh:0,grp:"a"},
+ {k:"zinc",s:"ZincIngot",n:"شمش روی",u:"۱ کیلوگرم",pc:741000,up:741000,ul:"هر کیلو",ch:1.95,c30:-3.64,val:"۳٫۴ میلیارد",inv:2300417,invCh:0,grp:"b"},
+ {k:"pellet",s:"IronOrePlt",n:"گندله سنگ آهن",u:"۱ کیلوگرم",pc:21008,up:21008,ul:"هر کیلو",ch:-1.32,c30:2.1,val:"۵٫۲ میلیارد",inv:451137585,invCh:14250000,grp:"i"},
+ {k:"cuco",s:"CopperCo",n:"کنسانتره مس",u:"—",pc:605960,up:605960,ul:"هر گواهی",ch:0.1,c30:0,val:"۱۶۹ میلیون",inv:10000000,invCh:0,grp:"b"},
+ {k:"lead",s:"LeadIngot",n:"شمش سرب",u:"۱ کیلوگرم",pc:438122,up:438122,ul:"هر کیلو",ch:-0.81,c30:-6.1,val:"۹۵٫۹ میلیون",inv:625834,invCh:0,grp:"b"},
+ {k:"mox",s:"MOX",n:"اکسید مولیبدن",u:"—",pc:11989971,up:11989971,ul:"هر گواهی",ch:0.61,c30:0,val:"۲۵۱ میلیون",inv:150000,invCh:0,grp:"b"}]};
 window.BCERT=window.BCERT||BCERT;
 const CL={};let certLog=[];
 function tehNow4(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tehran",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());const g=t=>(p.find(x=>x.type===t)||{}).value;return {wd:g("weekday"),m:(+g("hour"))*60+(+g("minute"))};}

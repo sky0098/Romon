@@ -1,0 +1,1 @@
+window.ROMON_DB={url:"https://uerwybizudbpnyzqaske.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlcnd5Yml6dWRicG55enFhc2tlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MDYwNDYsImV4cCI6MjExMjE4MjA0Nn0.amI8co8hN2anZZrm1GwsJ0oPVkA1xMo88XDC3Qi2vi4"};

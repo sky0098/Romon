@@ -16,28 +16,6 @@
 <a class="btn" data-hark-action="ask-q-alloc">تقسیم سرمایه بین ۴ بازار</a>
 </div>
 <script src="core.js"></script><script src="tabs1.js"></script><script src="tabs2.js"></script>
-<script>
-(function(){
-  var MAP={
-    "مشاور بازار: با توجه به حال امروز بازارها (کریپتو، طلا، دلار، بورس تهران) امروز چه کنم؟":"ask-mood",
-    "پروژه‌های رادار (ALGO, STRK, ZEC) را از نظر تکنولوژی، توکنومیکس، آنلاک و پتانسیل هولد بلندمدت تحلیل کن":"ask-radar",
-    "طلا را برای نوسان امروز و نگهداری بلندمدت تحلیل کن (انس، دلار، حباب سکه، سطوح حمایت و مقاومت)":"ask-gold",
-    "فروش ماهانه کارخانه‌های سیمان در کدال و اثر عرضه‌های بورس کالا را بررسی کن و بهترین سهم‌های سیمانی را بگو":"ask-cement",
-    "گواهی سپرده سکه و گواهی‌های بورس کالا را الان بخرم یا نه؟ حباب و روند را بررسی کن":"ask-cert",
-    "بریفینگ صبح امروز و گزارش بعد از بسته‌شدن بازار را برایم بنویس":"ask-brief",
-    "مشاور بازار: سیگنال BTC ۵ دقیقه":"ask-q-btc",
-    "مشاور بازار: بهترین سهم امروز":"ask-q-stock",
-    "مشاور بازار: گواهی سکه بخرم؟":"ask-q-coin",
-    "مشاور بازار: وضعیت سیمان":"ask-q-cement",
-    "مشاور بازار: تقسیم سرمایه بین ۴ بازار":"ask-q-alloc"
-  };
-  var base=window.ask;
-  window.ask=function(prompt){
-    var id=MAP[String(prompt).trim()];
-    var a=id&&document.querySelector('[data-hark-action="'+id+'"]');
-    if(a){a.removeAttribute("data-hark-state");a.click();return;}
-    if(base)base(prompt);
-  };
-})();
-</script>
+<!-- hidden .x-hark-acts anchors above are inert: nothing calls them any more (asks go to the in-page AI via aiAsk) -->
+<script src="db-config.js"></script><script src="m_store.js"></script><script src="m_market.js"></script><script src="m_crypto.js"></script><script src="cement_data.js"></script><script src="m_cement.js"></script>
 </body></html>

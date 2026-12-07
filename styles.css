@@ -578,3 +578,12 @@ footer#foot{max-width:var(--max);margin:0 auto;text-align:center;font-size:var(-
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+/* ---------- v6: stable live boxes (no layout shift) + AI today card ---------- */
+.cmpbox{min-height:220px;contain:layout}
+.cmpbox>.card{min-height:220px}
+.techbox{min-height:260px;contain:layout}
+.dabox{min-height:120px}
+.dabox .datxt{line-height:1.9;overflow-wrap:anywhere}
+.dabox .dafoot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);flex-wrap:wrap;margin-top:var(--sp2)}
+.dabox>.typing{padding:var(--sp3) 0}
+.ask{white-space:normal;text-align:start}

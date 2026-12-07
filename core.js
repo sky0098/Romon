@@ -32,10 +32,8 @@ function el(h){const t=document.createElement("template");t.innerHTML=h.trim();r
 async function getJ(u,ms=8000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json();}finally{clearTimeout(t);}}
 function every(fn,ms){let busy=false;const run=async()=>{if(busy)return;busy=true;try{await fn();}catch(e){}busy=false;};run();return setInterval(run,ms);}
 function emit(){document.dispatchEvent(new Event("tick"));}
-/* ---------- Hark ask ---------- */
-function ask(prompt){try{if(window.Hark&&Hark.send){Hark.send(prompt);return;}}catch(e){}
- try{window.parent.postMessage({type:"hark:prompt",prompt},"*");}catch(e){}
- toast("درخواست به Hark فرستاده شد");}
+/* ---------- ask: routed to the in-page open-source AI analyst (aiAsk in tabs2.js) ---------- */
+function ask(prompt){if(typeof window.aiAsk==="function")return window.aiAsk(prompt);toast("تحلیلگر هوش مصنوعی هنوز آماده نیست");}
 function toast(m){let t=$("#toast");if(!t){t=el('<div id="toast"></div>');document.body.appendChild(t);}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200);}
 /* ---------- indicators ---------- */
 const I={
@@ -123,7 +121,7 @@ async function pollMk(){await chain("markets",[
   ["CoinLore",async()=>{const d=(await getJ("https://api.coinlore.net/api/tickers/?start=0&limit=100")).data;S.mk=d.map(c=>({symbol:c.symbol.toLowerCase(),market_cap_rank:c.rank,current_price:+c.price_usd,price_change_percentage_1h_in_currency:+c.percent_change_1h,price_change_percentage_24h:+c.percent_change_24h,price_change_percentage_7d_in_currency:+c.percent_change_7d,ath_change_percentage:null,market_cap:+c.market_cap_usd}));}]]);}
 async function pollFng(){await chain("fng",[
   ["alternative.me",async()=>{const d=await getJ("https://api.alternative.me/fng/?limit=30");S.fngHist=d.data.map(x=>+x.value).reverse();S.fng=d.data[0];}],
-  ["محاسبه Hark",async()=>{const b=S.tk.BTCUSDT;if(!b)return false;const v=Math.max(0,Math.min(100,50+b.ch*3));S.fng={value:String(Math.round(v)),value_classification:"تخمینی از حرکت BTC"};}]]);}
+  ["محاسبه داخلی",async()=>{const b=S.tk.BTCUSDT;if(!b)return false;const v=Math.max(0,Math.min(100,50+b.ch*3));S.fng={value:String(Math.round(v)),value_classification:"تخمینی از حرکت BTC"};}]]);}
 async function pollOkx(sym="BTC"){const id=sym+"-USDT-SWAP";await chain("deriv",[
   ["OKX",async()=>{const [f,o]=await Promise.all([getJ("https://www.okx.com/api/v5/public/funding-rate?instId="+id),getJ("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId="+id)]);S.okx[sym]={fr:+f.data[0].fundingRate*100,oi:+o.data[0].oiCcy};}],
   ["Bybit",async()=>{const d=await getJ("https://api.bybit.com/v5/market/tickers?category=linear&symbol="+sym+"USDT");const t=d.result.list[0];S.okx[sym]={fr:+t.fundingRate*100,oi:+t.openInterest};}],

@@ -157,14 +157,16 @@ function clampView(ch){ch=ch||CH;const n=ch.k.length;if(!n)return;let {s,e}=ch.v
 function zoomAt(px,f,ch){ch=ch||CH;const g=ch.geo;if(!g)return;const w=ch.v.e-ch.v.s,xr=ch.padRight!=null?Math.max(0,ch.padRight-3):0,nw=Math.max(10,Math.min(w*f,ch.k.length+40+xr)),fr=Math.max(0,Math.min(1,px/g.PW)),a=ch.v.s+fr*w;ch.v={s:a-fr*nw,e:a-fr*nw+nw};clampView(ch);}
 function sched(ch){ch=ch&&ch.k?ch:CH;if(ch.raf)return;const r=W.requestAnimationFrame||(f=>setTimeout(f,16));ch.raf=r(()=>{ch.raf=0;draw(ch);});}
 
+/* canvas font: ch.fpx (RChart option, e.g. 12 on phones) raises every label; default 11/10px as before */
+const RCF=(ch,small)=>((ch&&ch.fpx)?(small?Math.max(12,ch.fpx-1):ch.fpx):(small?10:11))+"px Vazirmatn,Tahoma,sans-serif";
 /* generic renderer: draws state `ch` (defaults to the trade chart CH). Optional generic fields used by RChart.mount:
    ch.cv (canvas), ch.line (close-only line), ch.lines [{d,c,name,w,dash}], ch.bb [[lo,mid,hi]], ch.band [{x,lo,mid,hi}], ch.noVol, ch.lbl(i) */
 function draw(ch){ch=ch&&ch.k?ch:CH;const cv=ch.cv||byId(ch.cvId||"mxCv");if(!cv)return;let x;try{x=cv.getContext("2d");}catch(e){x=null;}if(!x)return;
  const dpr=W.devicePixelRatio||1,Wd=Math.max(260,cv.clientWidth||(cv.parentNode&&cv.parentNode.clientWidth)||640),Hd=Math.max(200,cv.clientHeight||360);
  cv.width=Math.round(Wd*dpr);cv.height=Math.round(Hd*dpr);if(x.setTransform)x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,Wd,Hd);
- const C=colors(),k=ch.k;x.font="11px Vazirmatn,Tahoma,sans-serif";x.textBaseline="middle";
+ const C=colors(),k=ch.k;x.font=RCF(ch,0);x.textBaseline="middle";
  if(!k.length){x.fillStyle=C.mut;x.textAlign="center";x.fillText(ch.loading?"در حال دریافت کندل‌ها…":(ch.err?(ch.emptyMsg||"داده در دسترس نیست — دکمه بازنشانی را بزن"):"—"),Wd/2,Hd/2);x.textAlign="start";return;}
- clampView(ch);const hasVol=ch===CH?true:(!ch.noVol&&k.some(c=>c.v>0));const RA=Wd<420?58:68,TB=22,PW=Wd-RA,PH=Hd-TB;
+ clampView(ch);const hasVol=ch===CH?true:(!ch.noVol&&k.some(c=>c.v>0));const RA=Math.max(ch.axisW||0,Wd<420?58:68),TB=22,PW=Wd-RA,PH=Hd-TB;
  const PN=(ch.panes||[]).filter(p=>p&&p.series&&p.series.length),PNH=PN.length?Math.max(28,Math.min(110,Math.round(PH*0.55/PN.length),Math.max(56,Math.round(PH*0.22)))):0,MB=PH-PN.length*PNH;
  const VH=hasVol?Math.round(MB*0.17):0,priceH=MB-VH-4,{s,e}=ch.v,n=e-s,cw=PW/n;
  const i0=Math.max(0,Math.floor(s)),i1=Math.min(k.length-1,Math.ceil(e));
@@ -207,9 +209,9 @@ function draw(ch){ch=ch&&ch.k?ch:CH;const cv=ch.cv||byId(ch.cvId||"mxCv");if(!cv
  /* forecast band (dashed area beyond the last bar) */
  if(ch.band&&ch.band.length>1){const B=ch.band,col=ch.bandColor||C.warn;x.fillStyle=col;x.globalAlpha=.13;x.beginPath();B.forEach((b,j)=>j?x.lineTo(X(b.x),Y(b.hi)):x.moveTo(X(b.x),Y(b.hi)));for(let j=B.length-1;j>=0;j--)x.lineTo(X(B[j].x),Y(B[j].lo));x.closePath();x.fill();x.globalAlpha=.9;
   x.strokeStyle=col;x.setLineDash([5,4]);[["hi"],["lo"],["mid"]].forEach(([q])=>{x.lineWidth=q==="mid"?1.6:1;x.beginPath();B.forEach((b,j)=>j?x.lineTo(X(b.x),Y(b[q])):x.moveTo(X(b.x),Y(b[q])));x.stroke();});x.setLineDash([]);x.lineWidth=1;x.globalAlpha=1;
-  if(ch.bandLabel){const b=B[B.length-1];x.fillStyle=col;x.font="10px Vazirmatn,Tahoma,sans-serif";x.textAlign="end";x.fillText(ch.bandLabel,Math.min(PW-4,X(b.x)),Math.max(10,Y(b.hi)-8));x.textAlign="start";x.font="11px Vazirmatn,Tahoma,sans-serif";}}
+  if(ch.bandLabel){const b=B[B.length-1];x.fillStyle=col;x.font=RCF(ch,1);x.textAlign="end";x.fillText(ch.bandLabel,Math.min(PW-4,X(b.x)),Math.max(10,Y(b.hi)-8));x.textAlign="start";x.font=RCF(ch,0);}}
  const labels=[];const hl=(p,col,txt,dash,w)=>{if(!isFinite(p))return;const y=Y(p);if(y<2||y>priceH)return;x.strokeStyle=col;x.lineWidth=w||1;x.setLineDash(dash||[]);x.globalAlpha=.9;x.beginPath();x.moveTo(0,Math.round(y)+.5);x.lineTo(PW,Math.round(y)+.5);x.stroke();x.setLineDash([]);x.globalAlpha=1;
-  if(txt){x.fillStyle=col;x.font="10px Vazirmatn,Tahoma,sans-serif";x.fillText(txt,4,y-7);x.font="11px Vazirmatn,Tahoma,sans-serif";}labels.push({y,t:NF(p),bg:col});};
+  if(txt){x.fillStyle=col;x.font=RCF(ch,1);x.fillText(txt,4,y-7);x.font=RCF(ch,0);}labels.push({y,t:NF(p),bg:col});};
  ch.lv.sup.forEach((l,j)=>hl(l.p,C.up,j===0?"حمایت":(ch.lvAll?"ح"+FA(j+1):""),[6,4],l.n>=3?1.6:1));
  ch.lv.res.forEach((l,j)=>hl(l.p,C.dn,j===0?"مقاومت":(ch.lvAll?"م"+FA(j+1):""),[6,4],l.n>=3?1.6:1));
  drawUser(ch,x,C,{X,Y,PW,priceH,cw,s},hl);
@@ -225,7 +227,7 @@ function draw(ch){ch=ch&&ch.k?ch:CH;const cv=ch.cv||byId(ch.cvId||"mxCv");if(!cv
  for(let j=labels.length-1;j>=0;j--){if(labels[j].y>PH-LH/2)labels[j].y=PH-LH/2;if(j<labels.length-1&&labels[j+1].y-labels[j].y<LH)labels[j].y=labels[j+1].y-LH;}
  labels.forEach(L=>{x.fillStyle=L.bg;x.globalAlpha=L.cross?1:.92;x.fillRect(PW+1,L.y-LH/2+1,RA-2,LH-2);x.globalAlpha=1;x.fillStyle=L.fg||"#fff";x.fillText(L.t,PW+5,L.y+1);});
  const ci=hi_!=null?hi_:k.length-1,c=k[ci],pv=ci?k[ci-1].c:c.o,chg=(c.c/pv-1)*100;
- x.font="11px Vazirmatn,Tahoma,sans-serif";const full=ch.line?`C ${NF(c.c)}  ${PCT(chg)}${hasVol?"  Vol "+NF(c.v,c.v>=100?0:2):""}`:`O ${NF(c.o)}  H ${NF(c.h)}  L ${NF(c.l)}  C ${NF(c.c)}  ${PCT(chg)}${hasVol||!ch.lines?"  Vol "+NF(c.v,c.v>=100?0:2):""}`;
+ x.font=RCF(ch,0);const full=ch.line?`C ${NF(c.c)}  ${PCT(chg)}${hasVol?"  Vol "+NF(c.v,c.v>=100?0:2):""}`:`O ${NF(c.o)}  H ${NF(c.h)}  L ${NF(c.l)}  C ${NF(c.c)}  ${PCT(chg)}${hasVol||!ch.lines?"  Vol "+NF(c.v,c.v>=100?0:2):""}`;
  const mw=t=>x.measureText(t).width||t.length*6;const L1=mw(full)+16<=PW?[full]:(ch.line?[full]:[`O ${NF(c.o)}  H ${NF(c.h)}`,`L ${NF(c.l)}  C ${NF(c.c)}  ${PCT(chg)}`]);
  let maTxt=ch.lines?ch.lines.filter(L=>L.name&&L.d&&L.d[ci]!=null).map(L=>`${L.name} ${NF(L.d[ci])}`).join("  "):`EMA21 ${NF(ch.e21[ci])}  EMA50 ${NF(ch.e50[ci])}`;
  if(ch.bb&&ch.bb[ci]&&ch.bbName)maTxt+=(maTxt?"  ":"")+`${ch.bbName} ${NF(ch.bb[ci][2])}/${NF(ch.bb[ci][0])}`;
@@ -247,9 +249,9 @@ function drawPanes(ch,x,C,PN,g){const {MB,PNH,PW,X,i0,i1,ci}=g;
   p.series.forEach(S0=>{const a=S0.d||[];if(S0.type==="hist"){for(let i=i0;i<=i1;i++){const v=a[i];if(v==null||!isFinite(v))continue;x.fillStyle=S0.c||(v>=0?C.up:C.dn);if(!S0.c)x.fillStyle=v>=0?C.up:C.dn;x.globalAlpha=.55;const y0=yy(0),y1=yy(v);x.fillRect(X(i)-bw/2,Math.min(y0,y1),bw,Math.max(1,Math.abs(y1-y0)));}x.globalAlpha=1;return;}
    x.strokeStyle=S0.c||C.acc;x.lineWidth=S0.w||1.3;x.beginPath();let on=false;for(let i=i0;i<=i1;i++){const v=a[i];if(v==null||!isFinite(v)){on=false;continue;}on?x.lineTo(X(i),yy(v)):(x.moveTo(X(i),yy(v)),on=true);}x.stroke();x.lineWidth=1;});
   x.restore();
-  x.fillStyle=C.mut;x.font="10px Vazirmatn,Tahoma,sans-serif";x.fillText(NF(hi+0,Math.abs(hi)>=1000?0:2),PW+6,top+10);x.fillText(NF(lo,Math.abs(lo)>=1000?0:2),PW+6,bot-8);
+  x.fillStyle=C.mut;x.font=RCF(ch,1);x.fillText(NF(hi+0,Math.abs(hi)>=1000?0:2),PW+6,top+10);x.fillText(NF(lo,Math.abs(lo)>=1000?0:2),PW+6,bot-8);
   const vals=p.series.filter(S0=>S0.name).map(S0=>{const v=(S0.d||[])[ci];return [S0.name+" "+(v==null||!isFinite(v)?"—":NF(v,Math.abs(v)>=1000?0:2)),S0.c||C.tx];});
-  x.font="11px Vazirmatn,Tahoma,sans-serif";let xx=6;x.fillStyle=C.tx;x.fillText(p.name||"",xx,top+9);xx+=(x.measureText(p.name||"").width||40)+8;
+  x.font=RCF(ch,0);let xx=6;x.fillStyle=C.tx;x.fillText(p.name||"",xx,top+9);xx+=(x.measureText(p.name||"").width||40)+8;
   vals.forEach(([t,c])=>{x.fillStyle=c;x.fillText(t,xx,top+9);xx+=(x.measureText(t).width||50)+8;});
   if(g.hover&&g.hover.y>top&&g.hover.y<bot){const v=hi+pad-(g.hover.y-top-16)/(PNH-22)*(hi-lo+2*pad);x.fillStyle=C.s2;x.fillRect(PW+1,g.hover.y-7,58,14);x.fillStyle=C.tx;x.fillText(NF(v,Math.abs(v)>=1000?0:2),PW+5,g.hover.y);
    x.strokeStyle=C.mut;x.setLineDash([3,3]);x.beginPath();x.moveTo(0,g.hover.y);x.lineTo(PW,g.hover.y);x.stroke();x.setLineDash([]);}});}
@@ -267,12 +269,12 @@ function drawUser(ch,x,C,g,hl){const {X,Y,PW,priceH}=g;const P=pt=>({x:X(ptIdx(c
   else if(d.type==="ray"){const dx=B.x-A.x,dy=B.y-A.y,t=dx>=0?(PW-A.x)/(dx||1e-9):(0-A.x)/(dx||-1e-9);const ex=dx===0?A.x:A.x+dx*Math.max(1,t),ey=dx===0?(dy>=0?priceH:0):A.y+dy*Math.max(1,t);x.beginPath();x.moveTo(A.x,A.y);x.lineTo(ex,ey);x.stroke();x.beginPath();x.arc(A.x,A.y,2.5,0,Math.PI*2);x.fill();}
   else if(d.type==="hline"){if(!tmp)hl(d.a.p,col(d),d.text||"",[],1.4);else{x.beginPath();x.moveTo(0,A.y);x.lineTo(PW,A.y);x.stroke();}}
   else if(d.type==="rect"){x.globalAlpha=.12;x.fillRect(Math.min(A.x,B.x),Math.min(A.y,B.y),Math.abs(B.x-A.x),Math.abs(B.y-A.y));x.globalAlpha=1;x.strokeRect(Math.min(A.x,B.x),Math.min(A.y,B.y),Math.abs(B.x-A.x),Math.abs(B.y-A.y));}
-  else if(d.type==="fib"){const x0=Math.min(A.x,B.x);x.font="10px Vazirmatn,Tahoma,sans-serif";FIB.forEach(l=>{const p=d.b.p+(d.a.p-d.b.p)*l,y=Y(p);x.globalAlpha=l===0.5||l===0.618?1:.75;x.beginPath();x.moveTo(x0,y);x.lineTo(PW,y);x.stroke();x.fillText(`${FA((l*100).toFixed(1))}٪  ${NF(p)}`,Math.min(PW-110,x0+4),y-6);});x.globalAlpha=1;x.font="11px Vazirmatn,Tahoma,sans-serif";
+  else if(d.type==="fib"){const x0=Math.min(A.x,B.x);x.font=RCF(ch,1);FIB.forEach(l=>{const p=d.b.p+(d.a.p-d.b.p)*l,y=Y(p);x.globalAlpha=l===0.5||l===0.618?1:.75;x.beginPath();x.moveTo(x0,y);x.lineTo(PW,y);x.stroke();x.fillText(`${FA((l*100).toFixed(1))}٪  ${NF(p)}`,Math.min(PW-110,x0+4),y-6);});x.globalAlpha=1;x.font=RCF(ch,0);
    x.setLineDash([2,3]);x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke();}
-  else if(d.type==="text"){const t=String(d.text||"");x.font="12px Vazirmatn,Tahoma,sans-serif";const w=(x.measureText(t).width||t.length*7)+10;x.globalAlpha=.85;x.fillStyle=C.s2;x.fillRect(A.x,A.y-10,w,20);x.globalAlpha=1;x.strokeRect(A.x,A.y-10,w,20);x.fillStyle=C.tx;x.fillText(t,A.x+5,A.y+1);x.font="11px Vazirmatn,Tahoma,sans-serif";}
+  else if(d.type==="text"){const t=String(d.text||"");x.font="12px Vazirmatn,Tahoma,sans-serif";const w=(x.measureText(t).width||t.length*7)+10;x.globalAlpha=.85;x.fillStyle=C.s2;x.fillRect(A.x,A.y-10,w,20);x.globalAlpha=1;x.strokeRect(A.x,A.y-10,w,20);x.fillStyle=C.tx;x.fillText(t,A.x+5,A.y+1);x.font=RCF(ch,0);}
   else if(d.type==="measure"){const up=d.b.p>=d.a.p,c=up?C.up:C.dn;x.fillStyle=c;x.strokeStyle=c;x.globalAlpha=.14;x.fillRect(Math.min(A.x,B.x),Math.min(A.y,B.y),Math.abs(B.x-A.x),Math.abs(B.y-A.y));x.globalAlpha=1;
    x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke();const m=measureOf(ch,d),t1=`${m.dp>=0?"+":""}${NF(m.dp)} (${PCT(m.pct)})`,t2=`${FA(Math.round(m.bars))} کندل${m.days!=null?" · "+FA(Math.round(m.days))+" روز":""}`;
-   x.font="11px Vazirmatn,Tahoma,sans-serif";const w=Math.max(x.measureText(t1).width||90,x.measureText(t2).width||90)+12,bx=Math.min(PW-w-2,Math.max(2,(A.x+B.x)/2-w/2)),by=Math.max(2,Math.min(priceH-36,Math.min(A.y,B.y)-38));
+   x.font=RCF(ch,0);const w=Math.max(x.measureText(t1).width||90,x.measureText(t2).width||90)+12,bx=Math.min(PW-w-2,Math.max(2,(A.x+B.x)/2-w/2)),by=Math.max(2,Math.min(priceH-36,Math.min(A.y,B.y)-38));
    x.fillStyle=C.s2;x.globalAlpha=.92;x.fillRect(bx,by,w,34);x.globalAlpha=1;x.fillStyle=c;x.fillText(t1,bx+6,by+10);x.fillStyle=C.tx;x.fillText(t2,bx+6,by+25);}
   x.setLineDash([]);x.lineWidth=1;};
  (ch.drawings||[]).forEach(d=>one(d,false));if(ch.measure)one(Object.assign({type:"measure"},ch.measure),false);if(ch.drawTmp)one(ch.drawTmp,true);}
@@ -497,7 +499,7 @@ function rcMount(container,opts){css();opts=opts||{};
  const cv=wrap.querySelector("canvas");st.cv=cv;st.setMode=m=>h.mode(m);
  const h={state:st,el:wrap,
   set(o,keepView){o=o||{};const kChanged=o.candles&&o.candles!==st.k;
-   ["lines","bb","bbName","band","bandLabel","bandColor","line","tf","axis","lbl","noVol","pl","padRight","vis","emptyMsg","lvAll","loading","err","panes","dots","cloud","fitLines","drawings","onDraw","askText","drawSticky","onMode"].forEach(key=>{if(key in o)st[key]=o[key];});
+   ["lines","bb","bbName","band","bandLabel","bandColor","line","tf","axis","lbl","noVol","pl","padRight","vis","emptyMsg","lvAll","loading","err","panes","dots","cloud","fitLines","drawings","onDraw","askText","drawSticky","onMode","axisW","fpx"].forEach(key=>{if(key in o)st[key]=o[key];});
    if("drawings" in o){st.drawTmp=null;st.measure=null;}if("panes" in o){const n=(st.panes||[]).filter(p=>p&&p.series&&p.series.length).length;wrap.style.setProperty("--rcp",String(n));}
    if("drawMode" in o)h.mode(o.drawMode);
    if(o.plan!==undefined)st.pl=o.plan;

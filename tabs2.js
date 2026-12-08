@@ -397,7 +397,7 @@ document.addEventListener("click",e=>{const s=$("#sheet");if(s&&s.classList.cont
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#tabs button");if(b)setTimeout(()=>b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}),0);});
 /* ===== v6: tab order, open-source AI "today" card, module hooks ===== */
 /* final visible tab order (same #tabs bar is the bottom bar on phones and the header row on desktop) */
-const TAB_ORDER=["dash","tse","cert","ime","trade","hold","gold","risk","macro"];
+const TAB_ORDER=["dash","tse","cert","ime","ta","trade","hold","gold","risk","macro"];
 TABS.sort((a,b)=>{const x=TAB_ORDER.indexOf(a[0]),y=TAB_ORDER.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y);});
 function orderTabBar(){const bar=$("#tabs");if(!bar)return;TAB_ORDER.forEach(id=>{const b=bar.querySelector(`[data-tab="${id}"]`);if(b)bar.appendChild(b);});}
 /* module hook contract: window.ROMON_HOOKS = [fn(tabId, el)], el = <main id="view"> */

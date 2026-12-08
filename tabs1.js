@@ -1,6 +1,8 @@
 /* Tabs: dashboard, crypto trade, hold, gold */
-const TABS=[["dash","داشبورد"],["trade","ترید کریپتو"],["hold","هولد و تکنولوژی"],["tse","بورس تهران"],["ime","کالا و سیمان"],["gold","طلا"],["risk","مدیریت سرمایه"],["macro","اقتصاد و مشاور"]];
+const TABS=[["dash","داشبورد"],["trade","ترید کریپتو"],["hold","هولد و تکنولوژی"],["tse","بورس تهران"],["ime","کالا و سیمان"],["ta","تحلیل تکنیکال"],["gold","طلا"],["risk","مدیریت سرمایه"],["macro","اقتصاد و مشاور"]];
 const R={};window.R=R;
+/* تحلیل تکنیکال: base view; m_ta.js fills #taRoot through ROMON_HOOKS (fallback text if the module is missing) */
+R.ta=()=>`<section class="card ta-host" id="taHost"><h3>تحلیل تکنیکال</h3><div id="taRoot" class="ta-root" data-keep><p class="mut">در حال بارگذاری ماژول تحلیل تکنیکال…</p></div></section>`;
 function card(t,b,extra=""){return `<section class="card ${extra}"><h3>${t}</h3>${b}</section>`;}
 function badge(src,t){const live=t&&Date.now()-t<15000;return `<span class="bdg ${live?"live":"stale"}">${live?"زنده":"ذخیره‌شده"} · ${src}</span>`;}
 function bakedB(){return `<span class="bdg baked">بروزرسانی: ${BAKED.asOf}</span>`;}

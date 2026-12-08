@@ -67,7 +67,13 @@ var RStore={_v:1,
  all(){return clone(state);},
  keys(){return Object.keys(state).filter(function(k){return k!=="_ts";});},
  updatedAt(){return state._ts||0;},
- flush(){return persistNow();}
+ flush(){return persistNow();},
+ /* replace the whole state (import) — obj is a plain object of keys; fires "*" and syncs */
+ replaceAll(obj,opt){if(!obj||typeof obj!=="object"||Array.isArray(obj))throw new Error("bad data");var o=clone(obj);delete o._ts;
+  state=Object.assign(defaults(),o);state._ts=opt&&opt.ts!=null?opt.ts:Date.now();loaded=true;preload={};var p=persistNow();
+  try{applyCapitalToS();}catch(e){}fire("*",null,opt&&opt.src||"import");if(!(opt&&opt.noSync))Cloud.schedule();return p;},
+ /* wipe this device's copy. Signed in: _ts=0 so the cloud copy wins and is pulled back (cloud is NOT wiped). */
+ clearLocal(){var signed=!!Cloud.user;var p=RStore.replaceAll({}, {ts:0,src:"clear",noSync:true});return p.then(function(){return signed?Cloud.pull():null;});}
 };
 W.RStore=RStore;
 
@@ -90,11 +96,11 @@ var Cloud={sb:null,user:null,status:"local",err:"",lastSync:0,libP:null,clientP:
   });
   this.clientP.catch(function(){self.clientP=null;});return this.clientP;},
  /* restore a saved session at boot without loading the library when there is none */
- resume:function(){var self=this;if(!this.cfg())return;kvGet("sb:"+AUTH_KEY).then(function(v){if(v)self.client().catch(function(e){self.err=String(e.message||e);paintAcct();});});},
+ resume:function(){var self=this;if(!this.cfg())return;ready.then(function(){return kvGet("sb:"+AUTH_KEY);}).then(function(v){if(v)self.client().catch(function(e){self.err=String(e.message||e);paintAcct();});});},
  email:function(u){u=String(u||"").trim();return u.indexOf("@")>=0?u.toLowerCase():u.toLowerCase()+"@"+DOMAIN;},
  signIn:function(u,pw){var self=this;return this.client().then(function(sb){return sb.auth.signInWithPassword({email:self.email(u),password:pw});}).then(function(r){if(r.error)throw r.error;self.user=r.data.user;return self.pull();});},
- signUp:function(u,pw){var self=this;return this.client().then(function(sb){return sb.auth.signUp({email:self.email(u),password:pw});}).then(function(r){if(r.error)throw r.error;if(!r.data.session)return "confirm";self.user=r.data.user;return self.pull();});},
- signOut:function(){var self=this;clearTimeout(this.timer);var p=this.sb?this.sb.auth.signOut():Promise.resolve();return p.catch(function(){}).then(function(){self.user=null;self.status="local";paintAcct();});},
+ signUp:function(u,pw,meta){var self=this;return this.client().then(function(sb){var o={email:self.email(u),password:pw};if(meta)o.options={data:meta};return sb.auth.signUp(o);}).then(function(r){if(r.error)throw r.error;if(!r.data.session)return "confirm";self.user=r.data.user;return self.pull();});},
+ signOut:function(scope){var self=this;clearTimeout(this.timer);var p=this.sb?(scope==="global"?this.sb.auth.signOut({scope:"global"}):this.sb.auth.signOut()):Promise.resolve();return p.catch(function(){}).then(function(){self.user=null;self.status="local";paintAcct();});},
  pull:function(){var self=this;if(!this.sb||!this.user)return Promise.resolve();var uid=this.user.id;self.status="syncing";paintAcct();
   return this.sb.from("user_data").select("data,updated_at").eq("user_id",uid).maybeSingle().then(function(r){
    if(r.error)throw r.error;var row=r.data;
@@ -120,7 +126,8 @@ var Cloud={sb:null,user:null,status:"local",err:"",lastSync:0,libP:null,clientP:
 };
 RStore.cloud=Cloud;
 RStore.signIn=function(u,p){return Cloud.signIn(u,p);};
-RStore.signOut=function(){return Cloud.signOut();};
+RStore.signOut=function(scope){return Cloud.signOut(scope);};
+RStore.signUp=function(u,p,meta){return Cloud.signUp(u,p,meta);};
 RStore.user=function(){return Cloud.user?{id:Cloud.user.id,email:Cloud.user.email}:null;};
 
 /* ---------------- styles (only what existing CSS lacks) ---------------- */
@@ -175,7 +182,9 @@ function acctOpen(){var s=D.getElementById("rsAcct");if(!s)return;paintAcct(true
 function acctClose(){var s=D.getElementById("rsAcct");if(s)s.classList.remove("on");var b=D.getElementById("rsAcctBtn");if(b)try{b.focus();}catch(e){}}
 var acctMsg="";
 function backendName(){return backend==="localStorage"?"حافظه مرورگر":backend==="indexedDB"?"IndexedDB مرورگر":"حافظه موقت (با بستن صفحه پاک می‌شود)";}
-function paintAcct(full){var b=D.getElementById("rsAcctBtn");
+var lastUid=null;
+function authEvt(){var id=Cloud.user&&Cloud.user.id||null;if(id===lastUid)return;lastUid=id;try{D.dispatchEvent(new W.CustomEvent("rs-auth",{detail:{user:Cloud.user}}));}catch(e){}}
+function paintAcct(full){authEvt();var b=D.getElementById("rsAcctBtn");
  if(b){var u=Cloud.user,name=u&&u.email?u.email.replace("@"+DOMAIN,""):"";if(name.length>12)name=name.slice(0,11)+"…";
   b.innerHTML='<span aria-hidden="true">👤</span><span class="rs-lbl">'+(u?esc(name):"ورود")+"</span>";b.classList.toggle("on",!!(u&&Cloud.status==="synced"));
   b.setAttribute("aria-label",u?"حساب کاربری: "+(u.email||""):"ورود به حساب");b.title=u?(Cloud.status==="synced"?"همگام‌سازی ابری فعال":"فقط ذخیره محلی"):"ورود";}
@@ -185,10 +194,11 @@ function paintAcct(full){var b=D.getElementById("rsAcctBtn");
  var h;
  if(!Cloud.cfg()){h='<p>پایگاه داده ابری هنوز تنظیم نشده؛ ذخیره روی همین دستگاه انجام می‌شود</p><div class="rs-st">فقط ذخیره محلی · '+backendName()+"</div>";}
  else if(Cloud.user){h=statusLine()+'<div class="kv"><span>حساب</span><b dir="ltr">'+esc(Cloud.user.email||"")+'</b></div><div class="kv"><span>آخرین همگام‌سازی</span><small>'+(Cloud.lastSync&&typeof W.ago==="function"?W.ago(Cloud.lastSync):Cloud.lastSync?"انجام شد":"—")+'</small></div>'+
-  '<div class="rs-acts"><button type="button" class="rs-btn" data-rs-act="sync">↻ همگام‌سازی الان</button><button type="button" class="rs-btn rs-ghost" data-rs-act="logout">خروج</button></div><small class="mut">واچ‌لیست، دارایی‌ها و تنظیمات روی همه دستگاه‌هایی که با این حساب وارد شوی یکی می‌شود.</small>';}
+  '<div class="rs-acts">'+(W.RUser?'<button type="button" class="rs-btn" data-rs-act="panel">پنل کاربری</button>':"")+'<button type="button" class="rs-btn" data-rs-act="sync">↻ همگام‌سازی الان</button><button type="button" class="rs-btn rs-ghost" data-rs-act="logout">خروج</button></div><small class="mut">واچ‌لیست، دارایی‌ها و تنظیمات روی همه دستگاه‌هایی که با این حساب وارد شوی یکی می‌شود.</small>';}
+ else if(W.RUser&&W.RUser.mode&&W.RUser.mode!=="in"){h=statusLine()+W.RUser.authHTML();}
  else{h=statusLine()+'<form class="form col" id="rsAcForm" autocomplete="on"><label>نام کاربری یا ایمیل<input id="rsAcU" name="username" autocomplete="username" dir="ltr" autocapitalize="none" spellcheck="false" placeholder="romon"></label><label>رمز عبور<input id="rsAcP" name="password" type="password" autocomplete="current-password" dir="ltr"></label>'+
-  '<div class="rs-acts"><button type="submit" class="rs-btn">ورود</button><button type="button" class="rs-btn rs-ghost" data-rs-act="signup">ساخت حساب</button></div></form>'+(acctMsg?'<p class="mut" role="status">'+esc(acctMsg)+"</p>":"")+'<small class="mut">نام کاربری بدون @ به‌صورت <span dir="ltr">name@'+DOMAIN+"</span> ثبت می‌شود. تا وقتی وارد نشوی، داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</small>";}
- body.innerHTML=h;}
+  '<div class="rs-acts"><button type="submit" class="rs-btn">ورود</button><button type="button" class="rs-btn rs-ghost" data-rs-act="signup">ساخت حساب</button>'+(W.RUser?'<button type="button" class="rs-btn rs-ghost" data-rs-act="forgot">فراموشی رمز</button>':"")+'</div></form>'+(acctMsg?'<p class="mut" role="status">'+esc(acctMsg)+"</p>":"")+'<small class="mut">نام کاربری بدون @ به‌صورت <span dir="ltr">name@'+DOMAIN+"</span> ثبت می‌شود. تا وقتی وارد نشوی، داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</small>";}
+ body.innerHTML=h;if(W.RUser&&W.RUser.afterPaint)try{W.RUser.afterPaint(body);}catch(e){}}
 function statusLine(){var on=Cloud.user&&Cloud.status==="synced";var t=on?"همگام‌سازی ابری فعال ✓":Cloud.user&&Cloud.status==="syncing"?"در حال همگام‌سازی…":"فقط ذخیره محلی";
  if(Cloud.user&&Cloud.status==="error")t="فقط ذخیره محلی · خطای همگام‌سازی";
  return '<div class="rs-st '+(on?"ok":Cloud.status==="error"&&Cloud.user?"err":"")+'" role="status">'+t+(on?"":" · "+backendName())+"</div>";}
@@ -324,12 +334,14 @@ function mountCap(el){var sec=el.querySelector('[data-rs="cap"]');
 
 /* ---------------- events (delegated, survive re-renders) ---------------- */
 D.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;var b;
- if(t.closest("#rsAcctBtn")){e.preventDefault();acctOpen();return;}
+ if(t.closest("#rsAcctBtn")){e.preventDefault();if(Cloud.user&&W.RUser&&W.RUser.open){W.RUser.open();return;}acctOpen();return;}
  var sh=D.getElementById("rsAcct");if(sh&&sh.classList.contains("on")&&t===sh){acctClose();return;}
  if((b=t.closest("[data-rs-act]"))){var a=b.getAttribute("data-rs-act");
   if(a==="close")acctClose();else if(a==="logout")Cloud.signOut().then(function(){TOAST("از حساب خارج شدی؛ داده‌ها روی دستگاه می‌مانند");});
   else if(a==="sync"){Cloud.pull().then(function(){if(Cloud.status==="synced")TOAST("همگام شد ✓");});}
-  else if(a==="signup")doAuth("up");else if(a==="capsave")saveCap(true);return;}
+  else if(a==="signup"){if(W.RUser&&W.RUser.setMode)W.RUser.setMode("up");else doAuth("up");}
+  else if(a==="forgot"){if(W.RUser&&W.RUser.setMode)W.RUser.setMode("forgot");}
+  else if(a==="panel"){acctClose();if(W.RUser&&W.RUser.open)W.RUser.open();}else if(a==="capsave")saveCap(true);return;}
  if((b=t.closest("[data-rs-add]"))){wlAdd(b.getAttribute("data-rs-add"));return;}
  if((b=t.closest("[data-rs-del]"))){wlDel(+b.getAttribute("data-rs-del"));return;}
  if((b=t.closest("[data-rs-cur]"))){var sec=b.closest('[data-rs="cap"]');if(!sec)return;var c=readCapForm(sec),nc=b.getAttribute("data-rs-cur"),old=c.cryptoCur||"usd";if(nc===old)return;
@@ -364,5 +376,6 @@ function fallbackStart(){setTimeout(function(){boot();if(hookSeen)return;var v=D
  var pend=false,obs=new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;run();},0);});obs.observe(v,{childList:true});run();},400);}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",fallbackStart);else fallbackStart();
 
+RStore._acct={paint:function(){paintAcct(true);},open:acctOpen,close:acctClose,statusLine:statusLine,errFa:function(e){return errFa(e);},backendName:backendName,esc:esc,toAscii:toAscii,faD:faD,DOMAIN:DOMAIN};
 RStore._internal={fmtNum:fmtNum,parseNum:parseNum,rateNow:rateNow,tokens:TP,fetchTokens:fetchTokens};
 })();

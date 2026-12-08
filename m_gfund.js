@@ -142,10 +142,10 @@
       case "last": return num(f.last); case "close": return num(f.close);
       case "chL": return '<span class="' + cl(f.chL) + '">' + sp(f.chL) + "</span>";
       case "navR": return num(f.navR); case "navI": return num(f.navI);
-      case "fb": return '<span class="' + cl(-c.fb) + '">' + sp(c.fb == null ? null : c.fb * 100) + "</span>";
-      case "ob": return '<span class="' + cl(-c.ob) + '">' + sp(c.ob == null ? null : c.ob * 100) + "</span>" + (c.sCoin > 0 ? '<small class="gf-nm">شمش ' + sp(c.obBar * 100) + " + سکه " + sp(c.obCoin * 100) + (c.coinApprox ? " (تقریب)" : "") + "</small>" : "");
+      case "fb": return '<span class="' + cl(c.fb) + '">' + sp(c.fb == null ? null : c.fb * 100) + "</span>";
+      case "ob": return '<span class="' + cl(c.ob) + '">' + sp(c.ob == null ? null : c.ob * 100) + "</span>" + (c.sCoin > 0 ? '<small class="gf-nm">شمش ' + sp(c.obBar * 100) + " + سکه " + sp(c.obCoin * 100) + (c.coinApprox ? " (تقریب)" : "") + "</small>" : "");
       case "share": return faD((c.share * 100).toFixed(1)) + "٪" + (c.assumed ? '<sup class="gf-as" title="سهم واقعی پیدا نشد؛ فرض">فرض</sup>' : "");
-      case "tot": return '<b class="' + cl(-c.tot) + '">' + sp(c.tot == null ? null : c.tot * 100) + "</b>";
+      case "tot": return '<b class="' + cl(c.tot) + '">' + sp(c.tot == null ? null : c.tot * 100) + "</b>";
       case "val": return num(bT(f.val), 1); case "vol": return num(f.vol); case "tc": return num(f.tc);
       case "realIn": return '<span class="' + cl(f.realIn) + '">' + (f.realIn == null ? "—" : (f.realIn > 0 ? "+" : f.realIn < 0 ? "−" : "") + num(Math.abs(bT(f.realIn)), 1)) + "</span>";
       case "r30": return '<span class="' + cl(f.r30) + '">' + sp(f.r30) + "</span>";
@@ -191,7 +191,7 @@
       ".gf-rk li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;background:var(--s2,#1a2230);border:1px solid var(--line,#222b3a);border-radius:10px;padding:8px 10px;min-height:44px}",
       ".gf-rk li.gf-top{border-color:var(--up,#34d399)}.gf-rk .i{font-weight:700;color:var(--mut,#9aa6b8);min-width:1.6em;text-align:center}.gf-rk .t{min-width:0}.gf-rk .t small{display:block;color:var(--mut,#9aa6b8);font-size:11px;overflow-wrap:anywhere}.gf-rk .b{font-weight:700;direction:ltr;unicode-bidi:isolate}",
       ".gf-chips3{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.gf-c{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--s3,#222b3b);white-space:nowrap}.gf-c i{font-style:normal;color:var(--mut,#9aa6b8)}",
-      ".gf-c.neg{color:var(--up,#34d399)}.gf-c.pos{color:var(--dn,#f87171)}.gf-c.main{font-weight:700;border:1px solid currentColor}",
+      ".gf-c.neg{color:var(--dn,#f87171)}.gf-c.pos{color:var(--up,#34d399)}.gf-c.main{font-weight:700;border:1px solid currentColor}",
       ".gf-ex{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#222b3a)}",
       ".gf-note{font-size:11.5px;color:var(--mut,#9aa6b8);line-height:1.8}",
       ".gf-st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm,13px)}.gf-st i{width:8px;height:8px;border-radius:50%;background:var(--mut,#9aa6b8)}.gf-st i.on{background:var(--up,#34d399)}",
@@ -255,7 +255,7 @@
     setTxt(g("usd"), kv("دلار آزاد (مبنای محاسبه)", num(I.u.v) + " ت", esc(I.u.src)));
     setTxt(g("cert"), kv("گواهی شمش (هر گرم)", num(I.c.v) + " ت", esc(I.c.src) + " · هر گواهی ۰٫۱ گرم"));
     setTxt(g("iv"), kv("ارزش ذاتی هر گرم", num(I.iv) + " ت", "انس × دلار ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵"));
-    setTxt(g("ib"), kv("حباب ذاتی گواهی شمش (نسبت به انس)", sp(I.ib == null ? null : I.ib * 100), I.ib == null ? "داده کافی نیست" : I.ib < 0 ? "گواهی ارزان‌تر از انس × دلار" : "گواهی گران‌تر از انس × دلار", cl(-I.ib)));
+    setTxt(g("ib"), kv("حباب ذاتی گواهی شمش (نسبت به انس)", sp(I.ib == null ? null : I.ib * 100), I.ib == null ? "داده کافی نیست" : I.ib < 0 ? "گواهی ارزان‌تر از انس × دلار" : "گواهی گران‌تر از انس × دلار", cl(I.ib)));
     var open = mktOpen();
     setTxt(g("mk"), kv("بازار صندوق‌ها", open ? "باز (زنده)" : "بسته (پایانی)", "شنبه تا چهارشنبه ۹:۰۰ تا ۱۲:۳۰ · مبنا: " + (basis() === "last" ? "آخرین" : "پایانی"), open ? "up" : ""));
   }
@@ -291,7 +291,7 @@
       return '<li class="' + (x.rank <= 3 ? "gf-top" : "") + '" data-s="' + esc(f.s) + '"><span class="i">' + (x.rank <= 3 ? "★" : "") + faD(x.rank) + '</span><span class="t"><b>' + esc(f.s) + "</b>" + (x.rank <= 3 ? ' <small style="display:inline" class="up">ارزان‌تر</small>' : "") +
         '<span class="gf-chips3">' + chip("نسبت به گواهی", c.fb) + chip("نسبت به انس", c.ob) + chip("کل", c.tot, 1) + "</span>" +
         "<small>ارزش معاملات " + num(bT(f.val), 1) + " میلیارد ت · حجم " + num(f.vol) + " · سهم طلا " + faD((c.share * 100).toFixed(0)) + "٪" + (c.assumed ? " (فرض)" : "") + " · ۳۰ روز " + sp(f.r30) + "</small></span>" +
-        '<span class="b ' + cl(-c.tot) + '">' + sp(c.tot * 100) + "</span></li>";
+        '<span class="b ' + cl(c.tot) + '">' + sp(c.tot * 100) + "</span></li>";
     }).join("") || '<li><span class="i">—</span><span class="t">هیچ صندوقی با این فیلتر نیست.</span><span></span></li>');
     var mb = ROOT.querySelector("#gfMore"); if (mb) { mb.style.display = rk.length > 10 ? "" : "none"; setTxt(mb, UI.all ? "نمایش ۱۰ مورد اول" : "نمایش همه " + faD(rk.length) + " صندوق"); }
     // table

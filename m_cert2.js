@@ -213,7 +213,7 @@
   function css() {
     if (D.getElementById("cbCss")) return; var s = D.createElement("style"); s.id = "cbCss";
     s.textContent = [
-      ".cb-pos{color:var(--dn)}.cb-neg{color:var(--up)}.cb-flat{color:var(--tx)}.cb-na{color:var(--mut)}",
+      ".cb-pos{color:var(--up)}.cb-neg{color:var(--dn)}.cb-flat{color:var(--tx)}.cb-na{color:var(--mut)}",
       ".cb-v{font-variant-numeric:tabular-nums;white-space:nowrap}",
       ".cb-t{font-style:normal;font-size:12px;line-height:1;padding:2px 5px;border-radius:999px;margin-inline-start:4px;vertical-align:middle;white-space:nowrap;display:inline-block;min-width:3.6em;text-align:center}",
       ".cb-t.on{background:var(--up-soft,rgba(52,211,153,.15));color:var(--up)}.cb-t.off{background:var(--s2);color:var(--mut)}",
@@ -222,8 +222,8 @@
       ".cb-dash .cb-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}",
       ".cb-dash .cb-r:last-child{border-bottom:0}",
       ".cb-grp{margin-top:8px;border-radius:var(--r-m,10px);padding:4px 10px;border-inline-start:3px solid var(--line)}",
-      ".cb-g-neg{border-inline-start-color:var(--up);background:var(--up-soft,rgba(52,211,153,.08))}.cb-g-pos{border-inline-start-color:var(--dn);background:var(--dn-soft,rgba(248,113,113,.08))}",
-      ".cb-gh{font-size:var(--fs-sm,13px);padding:4px 0}.cb-g-neg .cb-gh b{color:var(--up)}.cb-g-pos .cb-gh b{color:var(--dn)}.cb-gh small{color:var(--mut)}",
+      ".cb-g-neg{border-inline-start-color:var(--dn);background:var(--dn-soft,rgba(248,113,113,.08))}.cb-g-pos{border-inline-start-color:var(--up);background:var(--up-soft,rgba(52,211,153,.08))}",
+      ".cb-gh{font-size:var(--fs-sm,13px);padding:4px 0}.cb-g-neg .cb-gh b{color:var(--dn)}.cb-g-pos .cb-gh b{color:var(--up)}.cb-gh small{color:var(--mut)}",
       ".cb-dash .cb-b .cb-v{font-weight:600}",
       ".cb-sumbox{border:1px solid var(--line);border-radius:var(--r-m,10px);padding:8px 12px;margin:var(--sp2,8px) 0;background:var(--s1)}.cb-sumbox h4{margin:4px 0}",
       ".cb-sr{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm,13px)}.cb-sr:last-child{border-bottom:0}",

@@ -61,7 +61,9 @@
 
   /* ---------- market inputs ---------- */
   function ounce() { var x = +S().xau; if (x > 500) return { v: x, src: S().xauProxy ? "انس زنده (پروکسی XAUT/PAXG)" : "انس زنده", live: true }; if (TG.ons) return { v: TG.ons, src: "TGJU", live: true }; return { v: G.market.ounce, src: "ثبت‌شده " + jts(G.market.ounceAt), live: false }; }
+  /* free dollar: shared average of free-market sources (cert_px.js window.RUsd → window.USDAVG; manual override honoured) */
   function usd() {
+    try { if (W.RUsd && W.RUsd.get) { var m = W.RUsd.get(); if (m && m.value > 10000) return { v: m.value, src: m.manual ? "دلار دستی کاربر" : (m.n > 1 ? "میانگین " + faD(m.n) + " منبع" : "دلار آزاد") + (m.live ? " (زنده)" : " (ثبت‌شده)"), live: !!m.live, avg: m }; } } catch (e) {}
     if (TG.usd) return { v: TG.usd, src: "دلار آزاد TGJU", live: true };
     try { if (W.CERT2 && typeof W.CERT2.rateFree === "function") { var r = W.CERT2.rateFree(); var v = typeof r === "number" ? r : r && (r.v || r.toman || r.rate); if (v > 10000) return { v: +v, src: "دلار آزاد (ماژول گواهی)", live: false }; } } catch (e) {}
     return { v: G.market.usd, src: "ثبت‌شده TGJU " + jts(G.market.usdAt), live: false };
@@ -201,11 +203,11 @@
   function build() {
     var r = D.createElement("div"); r.id = "gfRoot"; r.className = "gf-root"; r.setAttribute("data-keep", "");
     r.innerHTML =
-      '<div class="gf-sum" id="gfSum"></div>' +
+      '<div class="usdavg" id="gfUsd" data-usdavg></div><div class="gf-sum" id="gfSum"></div>' +
       '<div class="gf-fx" id="gfFx"><b>سه حباب هر صندوق</b><br>' +
       '<code>۱) حباب نسبت به گواهی = قیمت صندوق ÷ NAV ابطال − ۱</code> <span class="gf-note">(NAV با قیمت گواهی‌ها ارزش‌گذاری می‌شود)</span><br>' +
       '<code>۲) حباب نسبت به انس = حباب ذاتی گواهی شمش × سهم شمش + حباب ذاتی گواهی سکه × سهم سکه</code><br>' +
-      '<code>   حباب ذاتی گواهی = قیمت گواهی ÷ (انس × دلار آزاد ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵) − ۱</code><br>' +
+      '<code>   حباب ذاتی گواهی = قیمت گواهی ÷ (انس × دلار آزاد ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵) − ۱</code> <span class="gf-note">(دلار آزاد = میانگین چند منبع، بالای همین بخش)</span><br>' +
       '<code>۳) حباب کل = (۱ + حباب نسبت به گواهی) × (۱ + حباب نسبت به انس) − ۱</code>' +
       '<div class="gf-ex" id="gfEx"></div>' +
       '<div class="gf-note">سهم شمش و سکه از آخرین ترکیب دارایی هر صندوق (fundbase.ir)؛ سکه با حباب ذاتی گواهی سکه حساب می‌شود (نه با شمش). نقره و نقد حباب طلا ندارند. جایی که ترکیب دارایی پیدا نشد «فرض» خورده و سهم فرضی (شمش) به کار رفته. منفی = ارزان‌تر.</div></div>' +
@@ -250,7 +252,7 @@
     if (!sum.children.length) sum.innerHTML = ["oz", "usd", "cert", "iv", "ib", "mk"].map(function (k) { return '<div class="gf-k" data-k="' + k + '"></div>'; }).join("");
     var g = function (k) { return sum.querySelector('[data-k="' + k + '"]'); };
     setTxt(g("oz"), kv("انس جهانی", "$" + num(I.o.v, 2), esc(I.o.src)));
-    setTxt(g("usd"), kv("دلار آزاد", num(I.u.v) + " ت", esc(I.u.src)));
+    setTxt(g("usd"), kv("دلار آزاد (مبنای محاسبه)", num(I.u.v) + " ت", esc(I.u.src)));
     setTxt(g("cert"), kv("گواهی شمش (هر گرم)", num(I.c.v) + " ت", esc(I.c.src) + " · هر گواهی ۰٫۱ گرم"));
     setTxt(g("iv"), kv("ارزش ذاتی هر گرم", num(I.iv) + " ت", "انس × دلار ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵"));
     setTxt(g("ib"), kv("حباب ذاتی گواهی شمش (نسبت به انس)", sp(I.ib == null ? null : I.ib * 100), I.ib == null ? "داده کافی نیست" : I.ib < 0 ? "گواهی ارزان‌تر از انس × دلار" : "گواهی گران‌تر از انس × دلار", cl(-I.ib)));
@@ -273,6 +275,7 @@
     if (!ROOT) return;
     var I = intr();
     paintSum(I);
+    if (W.RUsd) W.RUsd.mount(ROOT.querySelector("#gfUsd"));
     var mi = ROOT.querySelector("#gfMin"), sh = ROOT.querySelector("#gfShare"), bs = ROOT.querySelector("#gfBasis"), ok = ROOT.querySelector("#gfOk"), q = ROOT.querySelector("#gfQ");
     if (mi && D.activeElement !== mi && +mi.value !== UI.minVal) mi.value = UI.minVal || "";
     if (sh && D.activeElement !== sh) sh.value = Math.round(UI.share * 100);
@@ -362,7 +365,7 @@
     if (!d || !d.current) return false;
     var c = d.current, today = teh().date;
     var o = c.ons && nn(c.ons.p); if (o > 500) TG.ons = o;
-    var u = c.price_dollar_rl && nn(c.price_dollar_rl.p) / 10; if (u > 10000) TG.usd = u;
+    var u = c.price_dollar_rl && nn(c.price_dollar_rl.p) / 10; if (u > 10000) { TG.usd = u; if (W.RUsd) W.RUsd.feed("tgju", u, Date.parse(String(c.price_dollar_rl.ts || "").replace(" ", "T") + "+03:30") || Date.now(), "free", "tgju", "call4.tgju.org price_dollar_rl"); }
     var g = c.ime_certificate_gold_bars && nn(c.ime_certificate_gold_bars.p); if (g > 1e6) TG.cert = g;
     TG.at = Date.now(); NET.tgju = Date.now();
     if (mktOpen()) Object.keys(TGK).forEach(function (k) {
@@ -443,6 +446,7 @@
     if (!place._started) { place._started = true; setTimeout(function () { refreshAll(false); }, 50); }
   });
   D.addEventListener("tick", function () { if (S().tab === TAB && ROOT && D.body.contains(ROOT)) paint(); });
+  D.addEventListener("usdavg", function () { if (S().tab === TAB && ROOT && D.body.contains(ROOT)) paint(); });
 
   W.RGFund = { resetNet: function () { for (var k in DOWN) delete DOWN[k]; }, F: F, UI: UI, TG: TG, NET: NET, calc: calc, intr: intr, ranked: ranked, paint: paint, refreshAll: refreshAll, apply: apply, mktOpen: mktOpen, basis: basis, root: function () { return ROOT; } };
 })();

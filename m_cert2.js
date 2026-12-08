@@ -38,8 +38,10 @@
   /* ---------- live inputs ---------- */
   var LMEK = { copper: "cu", zinc: "zn", lead: "pb", cuco: "cu" };
   function fresh(t, min) { return t && Date.now() - t < (min || 10) * 60000; }
+  /* free dollar = shared average of several free-market sources (window.RUsd in cert_px.js → window.USDAVG; manual override honoured) */
   function rateFree() {
-    var c = C(), S = W.S || {};
+    var c = C(), S = W.S || {}, U = W.RUsd;
+    if (U && U.get) { var m = U.get(); if (m && m.value > 10000) return { v: m.value, live: !!m.live && !m.manual, src: m.manual ? "دلار دستی کاربر" : (m.n > 1 ? "میانگین " + fd(m.n) + " منبع" : (m.sources.filter(function (q) { return q.used; })[0] || {}).name || "دلار آزاد"), avg: m }; }
     if (TG.usd && fresh(TG.at)) return { v: TG.usd, live: true, src: "tgju · دلار آزاد" };
     var bk = W.BAKED && W.BAKED.fx && W.BAKED.fx.usdt;
     if (S.usdtIrt > 0 && S.usdtIrt !== bk) return { v: S.usdtIrt, live: true, src: "تتر/تومان (جایگزین دلار آزاد)" };
@@ -171,8 +173,9 @@
       var w = v ? Math.max(2, v / mx * 100).toFixed(1) + "%" : "0%"; if (n.style.width !== w) n.style.width = w;
     });
     var rf = rateFree(), ozv = oz(), agv = ag();
+    if (W.RUsd) root.querySelectorAll("[data-usdavg]").forEach(function (n) { W.RUsd.mount(n); });
     root.querySelectorAll("[data-cr]").forEach(function (n) {
-      var k = n.getAttribute("data-cr"), t = k === "free" ? num(rf.v) : k === "freesrc" ? (rf.live ? "زنده · " + rf.src : "ثبت‌شده · " + C().usd.free.date) :
+      var k = n.getAttribute("data-cr"), t = k === "free" ? num(rf.v) : k === "freesrc" ? (rf.live ? "زنده · " : "ثبت‌شده · ") + rf.src :
         k === "oz" ? usd(ozv.v) : k === "ozt" ? tag(ozv.live) : k === "ag" ? usd(agv.v) : k === "agt" ? tag(agv.live) : "";
       if (n.textContent !== t) n.textContent = t;
       if (/t$|src$/.test(k)) { var live = k === "freesrc" ? rf.live : k === "ozt" ? ozv.live : agv.live; var cn = "cb-t " + (live ? "on" : "off"); if (n.className !== cn) n.className = cn; }
@@ -286,7 +289,7 @@
   }
   function dashHTML() {
     var R = all();
-    return '<section class="card cb-dash" id="cbDash" data-hook><h3>حباب گواهی‌های سپرده</h3>' +
+    return '<section class="card cb-dash" id="cbDash" data-hook><h3>حباب گواهی‌های سپرده</h3>' + '<div class="usdavg" data-usdavg></div>' +
       '<div class="cb-rows">' + splitHTML(R, dashRow) + "</div>" +
       '<div class="cb-acts"><button type="button" class="cb-btn pri" data-cb-go>جزئیات کامل ←</button></div>' +
       '<p class="cb-note">همه گواهی‌ها نمایش داده شده‌اند؛ منفی‌ترین حباب اول. قیمت‌ها تومان برای هر واحد پایه. قیمت گواهی از ره‌آورد ۳۶۵: در ساعت بازار آخرین معامله، بیرون از آن پایانی. حباب = (قیمت گواهی ÷ مرجع − ۱) × ۱۰۰؛ مرجع ذاتی مثل حباب‌چک: طلا، سکه و نقره = اونس × دلار آزاد، سرب = LME، فلزات صنعتی/میلگرد/گندله = تالار اصلی بورس کالا، قیر = صادراتی کیش. سبز ▼ = ارزان‌تر از مرجع، نارنجی/قرمز ▲ = گران‌تر. توصیه سرمایه‌گذاری نیست. داده ثبت‌شده: ' + asOfFa() + "</p></section>";
@@ -357,7 +360,7 @@
       h += '<div class="cb-f">حباب کلی = (قیمت گواهی ÷ قیمت جهانی تومانی − ۱) × ۱۰۰ = ' + cv(k, "P") + " ÷ " + cv(k, "Gf") + " − ۱ = <b>" + cv(k, "bf") + "</b> (دلار آزاد) · <b>" + cv(k, "bo") + "</b> (دلار توافقی)</div>";
       if (ref.kind === "ime") h += '<div class="cb-f">تالار اصلی بورس کالا نسبت به جهانی = ' + cv(k, "I") + " ÷ " + cv(k, "Gf") + " − ۱ = <b>" + cv(k, "iv") + "</b> (آزاد) · <b>" + cv(k, "ivo") + "</b> (توافقی)</div>";
     } else h += '<div class="cb-f">حباب کلی: <b class="cb-na">داده یافت نشد</b> — قیمت جهانی معتبر و هم‌مشخصات پیدا نشد.</div>';
-    h += '<div class="cb-f">مقایسه با حباب‌چک: ' + cv(k, "hb") + lt(k, "hb") + " · اختلاف " + cv(k, "dh") + ' <small class="cb-src">اختلاف معمولاً از نرخ دلار (حباب‌چک: بن‌بست، این صفحه: tgju) و زمان قیمت اونس است.</small></div>';
+    h += '<div class="cb-f">مقایسه با حباب‌چک: ' + cv(k, "hb") + lt(k, "hb") + " · اختلاف " + cv(k, "dh") + ' <small class="cb-src">اختلاف معمولاً از نرخ دلار (حباب‌چک: بن‌بست، این صفحه: میانگین چند منبع دلار آزاد) و زمان قیمت اونس است.</small></div>';
     h += "<h4>مرجع ذاتی</h4><p>" + esc(ILBL[ref.kind] || "") + (ref.note ? " — " + esc(ref.note) : "") + (ref.src ? '<br><small class="cb-src">منبع: ' + esc(ref.src) + (ref.date ? " · " + fd(ref.date) : "") + "</small>" : "") + "</p>";
     h += "<h4>مرجع جهانی و شرایط تحویل</h4>";
     if (g) h += "<p>" + cv(k, "Gu") + lt(k, "Gu") + " " + u + ' — <span dir="ltr">' + esc(g.unit_note || "") + "</span> · " + fd(g.date || "") + "</p>";
@@ -372,10 +375,10 @@
     h += '<div class="cb-sumbox" id="cbSum"><h4>جمع‌بندی: گواهی‌های با حباب منفی</h4>' + splitHTML(R, function (r) {
       var k = r.c.key;
       return '<div class="cb-sr" data-cbrow="' + k + '"><b class="cb-sn">' + esc(r.c.name) + '</b><span>حباب ذاتی ' + cv(k, "biS") + '</span><span>حباب کلی ($ آزاد) ' + cv(k, "bfS") + '</span><small class="cb-s1">' + cv(k, "c1") + "</small></div>";
-    }, "▼ حباب منفی (ارزان‌تر از ارزش)") + '<p class="cb-note">ترتیب: منفی‌ترین حباب ذاتی اول، سپس گواهی‌های با حباب مثبت (بیشترین اول). حباب ذاتی نسبت به مرجع داخلی/جهانی هر کالا، حباب کلی نسبت به قیمت جهانی × دلار آزاد.</p></div>';
+    }, "▼ حباب منفی (ارزان‌تر از ارزش)") + '<p class="cb-note">ترتیب: منفی‌ترین حباب ذاتی اول، سپس گواهی‌های با حباب مثبت (بیشترین اول). حباب ذاتی نسبت به مرجع داخلی/جهانی هر کالا، حباب کلی نسبت به قیمت جهانی × دلار آزاد.</p></div>' + '<div class="usdavg" data-usdavg></div>';
     h += '<div class="cb-disc">⚠ این بخش توصیه سرمایه‌گذاری نیست. قیمت گواهی‌ها از ره‌آورد ۳۶۵ (در ساعت بازار آخرین معامله، بعد از آن پایانی). مقدارهای «زنده» با قیمت لحظه‌ای گواهی، اونس، LME و دلار دوباره محاسبه می‌شوند؛ مرجع‌های بورس کالا از حباب‌چک خوانده می‌شوند. داده ثبت‌شده: ' + asOfFa() + ".</div>";
     h += "<h4>نرخ‌های دلار و فلزات پایه</h4><div class=\"cb-rates\">" +
-      '<div class="cb-rate">دلار آزاد<b><span class="cb-v" data-cr="free"></span> تومان</b><i class="cb-t" data-cr="freesrc"></i><small>ثبت‌شده: ' + num(U.free.toman) + " · " + fd(U.free.date) + "<br>" + link("https://call4.tgju.org/ajax.json") + "</small></div>" +
+      '<div class="cb-rate">دلار آزاد<b><span class="cb-v" data-cr="free"></span> تومان</b><i class="cb-t" data-cr="freesrc"></i><small>میانگین منابع دلار آزاد (جزئیات بالا) · tgju ثبت‌شده: ' + num(U.free.toman) + " · " + fd(U.free.date) + "<br>" + link("https://call4.tgju.org/ajax.json") + "</small></div>" +
       '<div class="cb-rate">دلار توافقی (رسمی)<b>' + num(U.official.toman) + ' تومان</b><i class="cb-t off">ثبت‌شده</i><small>' + esc(U.official.kind || "") + " · " + fd(U.official.date || "") + "<br>" + link(U.official.src) + "</small></div>" +
       '<div class="cb-rate">اونس طلا<b><span class="cb-v" data-cr="oz"></span></b><i class="cb-t" data-cr="ozt"></i><small>ثبت‌شده: ' + usd(ozRec()) + "</small></div>" +
       '<div class="cb-rate">اونس نقره<b><span class="cb-v" data-cr="ag"></span></b><i class="cb-t" data-cr="agt"></i><small>ثبت‌شده: ' + usd(agRec()) + "</small></div></div>";
@@ -389,7 +392,7 @@
     h += "<h4>جزئیات هر گواهی</h4>" + ord(R).map(detailOne).join("");
     h += "<h4>روش کلی</h4><p class=\"cb-note\" style=\"font-size:var(--fs-sm,13px)\">" + esc(c.method_fa) + "</p>";
     if (c.not_found && c.not_found.length) h += '<p class="cb-note">پیدا نشد: ' + esc(c.not_found.join(" · ")) + "</p>";
-    h += '<div class="cb-src">منابع: rahavard365.com (قیمت گواهی) · hobabcheck.ir (مرجع‌های تالار فیزیکی و کیش به نقل از ime.co.ir، فهرست‌های عمده) · tgju.org (دلار آزاد، اونس، LME) · boursenews.ir (دلار توافقی) · beyondex.asia / homancorp.com / qitfoods.com / hellenicshippingnews.com (جهانی)</div>';
+    h += '<div class="cb-src">منابع: rahavard365.com (قیمت گواهی) · hobabcheck.ir (مرجع‌های تالار فیزیکی و کیش به نقل از ime.co.ir، فهرست‌های عمده) · tgju.org / بن‌بست / الان‌چند (دلار آزاد، میانگین) · نوبیتکس/والکس/بیت‌پین (تتر، فقط مقایسه) · tgju.org (اونس، LME) · boursenews.ir (دلار توافقی) · beyondex.asia / homancorp.com / qitfoods.com / hellenicshippingnews.com (جهانی)</div>';
     h += '<div class="cb-disc">این محاسبات صرفاً آموزشی و تحلیلی است و توصیه خرید یا فروش نیست. پیش از هر تصمیم، تابلو رسمی بورس کالا را بررسی کنید. داده ثبت‌شده: ' + asOfFa() + ".</div>";
     return h + "</section>";
   }
@@ -414,6 +417,7 @@
         var cur = (d && d.current) || {}, f = function (key) { var x = cur[key]; return x ? +String(x.p || "").replace(/[^\d.]/g, "") : NaN; };
         var v = f("price_dollar_rl") / 10;
         if (!v || v < 10000) throw 0; TG.usd = v; TG.at = Date.now();
+        if (W.RUsd) { var tsx = cur.price_dollar_rl && Date.parse(String(cur.price_dollar_rl.ts || "").replace(" ", "T") + "+03:30"); W.RUsd.feed("tgju", v, tsx || Date.now(), "free", "tgju", "call4.tgju.org price_dollar_rl"); }
         if (f("ons") > 0) TG.xau = f("ons"); if (f("silver") > 0) TG.xag = f("silver");
         [["cu", "basemetal-london-copper"], ["zn", "basemetal-zinc"], ["pb", "basemetal-lead"]].forEach(function (p) { var y = f(p[1]); if (y > 100) TG.lme[p[0]] = y; });
         refresh();
@@ -433,5 +437,5 @@
     if (t === "dash") placeDash(el);
     else if (t === "cert") placeDetail(el);
   });
-  if (!W.__cb2Tick) { W.__cb2Tick = 1; D.addEventListener("tick", function () { try { refresh(); } catch (e) { console.error(e); } }); setTimeout(pollUsd, 1500); setInterval(pollUsd, 60000); }
+  if (!W.__cb2Tick) { W.__cb2Tick = 1; D.addEventListener("tick", function () { try { refresh(); } catch (e) { console.error(e); } }); D.addEventListener("usdavg", function () { try { refresh(); } catch (e) { console.error(e); } }); setTimeout(pollUsd, 1500); setInterval(pollUsd, 60000); }
 })();

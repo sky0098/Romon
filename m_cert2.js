@@ -17,7 +17,11 @@
   function num(v, d) { if (v == null || !isFinite(v)) return "—"; if (d == null) d = Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 1 : 2; return fd(Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })); }
   function usd(v) { if (v == null || !isFinite(v)) return "—"; return "$" + num(v, v >= 100 ? 1 : v >= 1 ? 3 : 4); }
   function cmp(v) { if (v == null || !isFinite(v)) return "—"; var a = Math.abs(v); if (a >= 1e9) return num(v / 1e9, 2) + " میلیارد"; if (a >= 1e6) return num(v / 1e6, a >= 1e8 ? 1 : 2) + " م"; if (a >= 1e4) return num(v / 1e3, 1) + " هزار"; return num(v, 0); }
-  function sp(v) { if (v == null || !isFinite(v)) return "—"; var s = Math.abs(v).toFixed(1); return (v > 0.05 ? "+" : v < -0.05 ? "−" : "") + fd(s) + "٪"; }
+  function sp(v) { if (v == null || !isFinite(v)) return "—"; var s = Math.abs(v).toFixed(1); return "\u2066" + (v > 0.05 ? "+" : v < -0.05 ? "−" : "") + fd(s) + "٪\u2069"; }
+  /* worded sign: «▼ منفی ۸٫۵٪» / «▲ مثبت ۲٫۱٪»; number wrapped in LTR isolates so RTL never hides the sign */
+  function sgn(v) { if (v == null || !isFinite(v)) return "—"; var a = "\u2066" + fd(Math.abs(v).toFixed(1)) + "٪\u2069"; return v <= -0.05 ? "▼ منفی " + a : v >= 0.05 ? "▲ مثبت " + a : "≈ صفر " + a; }
+  function cls2(v) { if (v == null || !isFinite(v)) return "cb-na"; return v < 0 ? "cb-neg" : v > 0 ? "cb-pos" : "cb-flat"; }
+  function grp(r) { return r.bi == null ? "na" : r.bi < 0 ? "neg" : "pos"; }
   function cls(v) { if (v == null || !isFinite(v)) return "cb-na"; return v > 3 ? "cb-pos" : v < -3 ? "cb-neg" : "cb-flat"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function C() { return W.CERTI; }
@@ -129,6 +133,9 @@
       case "Gfc": return r.Gf == null ? ["—", "cb-na", false] : [cmp(r.Gf), "", r.Gflive];
       case "Go": return r.Go == null ? ["داده یافت نشد", "cb-na", false] : [num(r.Go), "", r.Glive];
       case "bi": return [sp(r.bi), cls(r.bi), r.biLive];
+      case "biS": return [sgn(r.bi), cls2(r.bi), r.biLive];
+      case "bfS": return r.bf == null ? ["— (مرجع جهانی ندارد)", "cb-na", false] : [sgn(r.bf), cls2(r.bf), r.bfLive];
+      case "c1": return [short(r), "", r.biLive];
       case "bf": return [sp(r.bf), cls(r.bf), r.bfLive];
       case "bo": return [sp(r.bo), cls(r.bo), r.boLive];
       case "iv": return [sp(r.iv), cls(r.iv), r.Gflive];
@@ -147,7 +154,7 @@
   function lt(k, f) { return '<i class="cb-t" data-ct="' + k + "|" + f + '"></i>'; }
   function paint(root) {
     if (!root || !C()) return;
-    var R = {}; all().forEach(function (r) { R[r.c.key] = r; });
+    var AL = all(), R = {}; AL.forEach(function (r) { R[r.c.key] = r; }); regroup(root, AL);
     root.querySelectorAll("[data-cv]").forEach(function (n) {
       var p = n.getAttribute("data-cv").split("|"), r = R[p[0]]; if (!r) return; var o = field(r, p[1]);
       if (n.textContent !== o[0]) n.textContent = o[0];
@@ -171,6 +178,25 @@
       if (/t$|src$/.test(k)) { var live = k === "freesrc" ? rf.live : k === "ozt" ? ozv.live : agv.live; var cn = "cb-t " + (live ? "on" : "off"); if (n.className !== cn) n.className = cn; }
     });
   }
+  function short(r) {
+    if (r.bi == null) return "مرجع ذاتی پیدا نشد.";
+    var a = fd(Math.abs(r.bi).toFixed(1)) + "٪";
+    return (r.bi < 0 ? "حدود " + a + " ارزان‌تر از ارزش ذاتی" : "حدود " + a + " گران‌تر از ارزش ذاتی") + " (" + r.Ilabel + ")" +
+      (r.bf != null && r.Ikind !== "spot" && r.Ikind !== "lme" ? "؛ نسبت به قیمت جهانی با دلار آزاد " + (r.bf < 0 ? "ارزان‌تر" : "گران‌تر") + "." : ".");
+  }
+  /* split lists: rows [data-cbrow=key] are moved (never rebuilt) between [data-cbgrp=neg|pos|na] lists so value nodes keep identity */
+  function regroup(root, R) {
+    root.querySelectorAll("[data-cbsplit]").forEach(function (box) {
+      var L = { neg: [], pos: [], na: [] }; R.forEach(function (r) { L[grp(r)].push(r); });
+      L.neg.sort(function (a, b) { return a.bi - b.bi; }); L.pos.sort(function (a, b) { return b.bi - a.bi; });
+      ["neg", "pos", "na"].forEach(function (g) {
+        var ul = box.querySelector('[data-cbgrp="' + g + '"]'); if (!ul) return;
+        L[g].forEach(function (r) { var row = box.querySelector('[data-cbrow="' + r.c.key + '"]'); if (row && (row.parentNode !== ul || ul.lastElementChild !== row)) ul.appendChild(row); });
+        var wrap = ul.closest("[data-cbwrap]"); if (wrap) wrap.style.display = L[g].length ? "" : "none";
+        var n = box.querySelector('[data-cbn="' + g + '"]'); if (n) { var t = fd(L[g].length) + " گواهی"; if (n.textContent !== t) n.textContent = t; }
+      });
+    });
+  }
   function concl(r) {
     var n = r.c.name, s = [];
     function dir(v) { return Math.abs(v) < 0.5 ? "تقریباً بدون حباب (" + sp(v) + ")" : fd(Math.abs(v).toFixed(1)) + "٪ حباب " + (v > 0 ? "مثبت" : "منفی"); }
@@ -191,7 +217,14 @@
       /* dashboard card */
       ".cb-dash .cb-rows{display:flex;flex-direction:column;margin-top:var(--sp2,8px)}",
       ".cb-dash .cb-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}",
-      ".cb-dash .cb-r:last-child{border-bottom:0}.cb-dash .cb-r.cb-more{display:none}.cb-dash.cb-open .cb-r.cb-more{display:grid}",
+      ".cb-dash .cb-r:last-child{border-bottom:0}",
+      ".cb-grp{margin-top:8px;border-radius:var(--r-m,10px);padding:4px 10px;border-inline-start:3px solid var(--line)}",
+      ".cb-g-neg{border-inline-start-color:var(--up);background:var(--up-soft,rgba(52,211,153,.08))}.cb-g-pos{border-inline-start-color:var(--dn);background:var(--dn-soft,rgba(248,113,113,.08))}",
+      ".cb-gh{font-size:var(--fs-sm,13px);padding:4px 0}.cb-g-neg .cb-gh b{color:var(--up)}.cb-g-pos .cb-gh b{color:var(--dn)}.cb-gh small{color:var(--mut)}",
+      ".cb-dash .cb-b .cb-v{font-weight:600}",
+      ".cb-sumbox{border:1px solid var(--line);border-radius:var(--r-m,10px);padding:8px 12px;margin:var(--sp2,8px) 0;background:var(--s1)}.cb-sumbox h4{margin:4px 0}",
+      ".cb-sr{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm,13px)}.cb-sr:last-child{border-bottom:0}",
+      ".cb-sr .cb-sn{min-width:7em}.cb-sr .cb-v{font-weight:600}.cb-sr .cb-s1{flex-basis:100%;color:var(--mut);font-size:12px}",
       ".cb-dash .cb-n{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".cb-dash .cb-b{font-size:var(--fs-sm,13px);text-align:left;min-width:4.6em}.cb-dash .cb-b small{display:block;color:var(--mut);font-size:12px;font-weight:400}",
       ".cb-dash .cb-p{grid-column:1/-1;font-size:var(--fs-cap,12px);color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 10px}.cb-dash .cb-p b{color:var(--tx);font-weight:500}",
@@ -236,22 +269,27 @@
   }
 
   /* ---------- dashboard card ---------- */
-  var DASH_N = 6;
+  function splitHTML(R, rowFn, title) {
+    var L = { neg: [], pos: [], na: [] }; R.forEach(function (r) { L[grp(r)].push(r); });
+    var hd = { neg: "▼ حباب منفی (ارزان‌تر از ارزش)", pos: "▲ حباب مثبت (گران‌تر از ارزش)", na: "بدون مرجع ذاتی" };
+    return '<div class="cb-split" data-cbsplit>' + ["neg", "pos", "na"].map(function (g) {
+      return '<div class="cb-grp cb-g-' + g + '" data-cbwrap' + (L[g].length ? "" : ' style="display:none"') + '><div class="cb-gh"><b>' + (g === "neg" && title ? title : hd[g]) + '</b> <small data-cbn="' + g + '"></small></div>' +
+        '<div class="cb-gl" data-cbgrp="' + g + '">' + L[g].map(rowFn).join("") + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function dashRow(r) {
+    var k = r.c.key;
+    return '<div class="cb-r" data-cbrow="' + k + '"><span class="cb-n" title="' + esc(r.c.name) + '">' + esc(r.c.name) + "</span>" +
+      '<span class="cb-b">' + cv(k, "biS") + "<small>حباب ذاتی</small></span>" +
+      '<span class="cb-b">' + cv(k, "bfS") + "<small>حباب کلی ($ آزاد)</small></span>" +
+      '<div class="cb-p"><span>گواهی <b>' + cv(k, "Pc") + "</b>" + lt(k, "P") + "</span><span>ذاتی <b>" + cv(k, "Ic") + "</b></span><span>جهانی <b>" + cv(k, "Gfc") + "</b></span></div></div>";
+  }
   function dashHTML() {
-    var R = ord(all()), more = R.length - DASH_N;
-    var rows = R.map(function (r, i) {
-      var k = r.c.key;
-      return '<div class="cb-r' + (i >= DASH_N ? " cb-more" : "") + '"><span class="cb-n" title="' + esc(r.c.name) + '">' + esc(r.c.name) + "</span>" +
-        '<span class="cb-b">' + cv(k, "bi") + "<small>ذاتی</small></span>" +
-        '<span class="cb-b">' + cv(k, "bf") + "<small>کلی ($ آزاد)</small></span>" +
-        '<div class="cb-p"><span>گواهی <b>' + cv(k, "Pc") + "</b>" + lt(k, "P") + "</span><span>ذاتی <b>" + cv(k, "Ic") + "</b></span><span>جهانی <b>" + cv(k, "Gfc") + "</b></span></div></div>";
-    }).join("");
+    var R = all();
     return '<section class="card cb-dash" id="cbDash" data-hook><h3>حباب گواهی‌های سپرده</h3>' +
-      '<div class="cb-hd"><span>گواهی · قیمت‌ها به تومان (' + "هر واحد" + ")</span><span>حباب ذاتی</span><span>حباب کلی</span></div>" +
-      '<div class="cb-rows">' + rows + "</div>" +
-      '<div class="cb-acts"><button type="button" class="cb-btn pri" data-cb-go>جزئیات کامل ←</button>' +
-      (more > 0 ? '<button type="button" class="cb-btn" data-cb-more>' + "نمایش همه (" + fd(R.length) + ")</button>" : "") + "</div>" +
-      '<p class="cb-note">مرتب‌شده بر اساس اندازه حباب ذاتی. قیمت گواهی از ره‌آورد ۳۶۵: در ساعت بازار آخرین معامله، بیرون از آن پایانی. حباب = (قیمت گواهی ÷ مرجع − ۱) × ۱۰۰؛ مرجع ذاتی مثل حباب‌چک: طلا، سکه و نقره = اونس × دلار آزاد، سرب = LME، فلزات صنعتی/میلگرد/گندله = تالار اصلی بورس کالا، قیر = صادراتی کیش. قرمز = گران‌تر از مرجع، سبز = ارزان‌تر. توصیه سرمایه‌گذاری نیست. داده ثبت‌شده: ' + asOfFa() + "</p></section>";
+      '<div class="cb-rows">' + splitHTML(R, dashRow) + "</div>" +
+      '<div class="cb-acts"><button type="button" class="cb-btn pri" data-cb-go>جزئیات کامل ←</button></div>' +
+      '<p class="cb-note">همه گواهی‌ها نمایش داده شده‌اند؛ منفی‌ترین حباب اول. قیمت‌ها تومان برای هر واحد پایه. قیمت گواهی از ره‌آورد ۳۶۵: در ساعت بازار آخرین معامله، بیرون از آن پایانی. حباب = (قیمت گواهی ÷ مرجع − ۱) × ۱۰۰؛ مرجع ذاتی مثل حباب‌چک: طلا، سکه و نقره = اونس × دلار آزاد، سرب = LME، فلزات صنعتی/میلگرد/گندله = تالار اصلی بورس کالا، قیر = صادراتی کیش. سبز ▼ = ارزان‌تر از مرجع، نارنجی/قرمز ▲ = گران‌تر. توصیه سرمایه‌گذاری نیست. داده ثبت‌شده: ' + asOfFa() + "</p></section>";
   }
   function isWide(e) {
     if (!e || !e.classList) return true; if (!e.classList.contains("card")) return true; if (e.classList.contains("tp") || e.classList.contains("cb-full")) return true;
@@ -268,7 +306,6 @@
     if (!card) {
       var t = D.createElement("template"); t.innerHTML = dashHTML(); card = t.content.firstElementChild;
       card.querySelector("[data-cb-go]").onclick = goDetail;
-      var mb = card.querySelector("[data-cb-more]"); if (mb) mb.onclick = function () { var o = card.classList.toggle("cb-open"); mb.textContent = o ? "نمایش کمتر" : "نمایش همه (" + fd(card.querySelectorAll(".cb-r").length) + ")"; };
     }
     var da = el.querySelector(":scope > .card.da"), anchor = da;
     if (da && da.nextElementSibling && da.nextElementSibling.classList.contains("rs-wl")) anchor = da.nextElementSibling;
@@ -332,6 +369,10 @@
   function detailHTML() {
     var c = C(), R = all(), U = c.usd;
     var h = '<section class="card cb-full" id="cbDetail" data-hook><h3>ارزش ذاتی و حباب گواهی‌ها</h3>';
+    h += '<div class="cb-sumbox" id="cbSum"><h4>جمع‌بندی: گواهی‌های با حباب منفی</h4>' + splitHTML(R, function (r) {
+      var k = r.c.key;
+      return '<div class="cb-sr" data-cbrow="' + k + '"><b class="cb-sn">' + esc(r.c.name) + '</b><span>حباب ذاتی ' + cv(k, "biS") + '</span><span>حباب کلی ($ آزاد) ' + cv(k, "bfS") + '</span><small class="cb-s1">' + cv(k, "c1") + "</small></div>";
+    }, "▼ حباب منفی (ارزان‌تر از ارزش)") + '<p class="cb-note">ترتیب: منفی‌ترین حباب ذاتی اول، سپس گواهی‌های با حباب مثبت (بیشترین اول). حباب ذاتی نسبت به مرجع داخلی/جهانی هر کالا، حباب کلی نسبت به قیمت جهانی × دلار آزاد.</p></div>';
     h += '<div class="cb-disc">⚠ این بخش توصیه سرمایه‌گذاری نیست. قیمت گواهی‌ها از ره‌آورد ۳۶۵ (در ساعت بازار آخرین معامله، بعد از آن پایانی). مقدارهای «زنده» با قیمت لحظه‌ای گواهی، اونس، LME و دلار دوباره محاسبه می‌شوند؛ مرجع‌های بورس کالا از حباب‌چک خوانده می‌شوند. داده ثبت‌شده: ' + asOfFa() + ".</div>";
     h += "<h4>نرخ‌های دلار و فلزات پایه</h4><div class=\"cb-rates\">" +
       '<div class="cb-rate">دلار آزاد<b><span class="cb-v" data-cr="free"></span> تومان</b><i class="cb-t" data-cr="freesrc"></i><small>ثبت‌شده: ' + num(U.free.toman) + " · " + fd(U.free.date) + "<br>" + link("https://call4.tgju.org/ajax.json") + "</small></div>" +

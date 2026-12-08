@@ -6,9 +6,10 @@
    cdn.tsetmc.com (closing price, ETF NAV, real/legal) direct or via CORS relay, rahavard365 asset API via CORS relay.
    Live polling every 60 s only while this tab is open and the market is open (Sat–Wed 09:00–12:30 Tehran); otherwise closing data.
    Formulas:
-     حباب صندوق = قیمت ÷ NAV ابطال − ۱
-     ارزش ذاتی هر گرم = انس × دلار آزاد ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵ ؛ حباب ذاتی = قیمت هر گرم گواهی شمش ÷ ارزش ذاتی − ۱
-     حباب کل = (۱ + حباب صندوق) × (۱ + حباب ذاتی × سهم طلا از دارایی) − ۱
+     حباب نسبت به گواهی = قیمت صندوق ÷ NAV ابطال − ۱   (NAV با قیمت گواهی‌ها ارزش‌گذاری می‌شود)
+     حباب نسبت به انس = حباب ذاتی گواهی شمش × سهم شمش + حباب ذاتی گواهی سکه × سهم سکه
+       (حباب ذاتی = قیمت گواهی ÷ (انس × دلار آزاد) − ۱؛ سکه از CERT2/CERTI، اگر نبود با شمش تقریب)
+     حباب کل = (۱ + حباب نسبت به گواهی) × (۱ + حباب نسبت به انس) − ۱
    Test hook: window.RGFund. */
 (function () {
   "use strict";
@@ -72,19 +73,29 @@
     try { var g = (W.BCERT.list || []).find(function (c) { return c.k === "gold"; }); if (g && g.up) return { v: g.up, src: "BCERT " + W.BCERT.asOf, live: false }; } catch (e) {}
     return { v: null, src: "—", live: false };
   }
-  function intr() { var o = ounce(), u = usd(), c = certG(); var iv = o.v && u.v ? o.v * u.v / GOZ * PUR : null; return { o: o, u: u, c: c, iv: iv, ib: iv && c.v ? c.v / iv - 1 : null }; }
+  /* coin certificate intrinsic bubble (vs ounce × free USD) from the certificate module, else from baked CERTI */
+  function coinB() {
+    try { if (W.CERT2 && W.CERT2.byKey) { var r = W.CERT2.byKey("coin"); if (r && r.bi != null && isFinite(r.bi)) return { v: r.bi / 100, src: "گواهی سکه" + (r.biLive ? " (زنده)" : "") }; } } catch (e) {}
+    try { var l = (W.CERTI && W.CERTI.certs) || []; for (var i = 0; i < l.length; i++) if (l[i].key === "coin" && l[i].computed && l[i].computed.bi != null) return { v: l[i].computed.bi / 100, src: "گواهی سکه (ثبت‌شده)" }; } catch (e) {}
+    return { v: null, src: "" };
+  }
+  function intr() { var o = ounce(), u = usd(), c = certG(), cb = coinB(); var iv = o.v && u.v ? o.v * u.v / GOZ * PUR : null; return { o: o, u: u, c: c, iv: iv, ib: iv && c.v ? c.v / iv - 1 : null, cb: cb.v, cbSrc: cb.src }; }
   function basis() { return UI.basis === "auto" ? (mktOpen() ? "last" : "close") : UI.basis; }
   function calc(f, I) {
     I = I || intr(); var b = basis(); var P = b === "last" ? (f.last || f.close) : (f.close || f.last);
     var fb = P && f.navR ? P / f.navR - 1 : null;
     var gs = f.gs ? ((f.gs.bar || 0) + (f.gs.coin || 0)) / 100 : null, share = gs != null ? gs : UI.share, assumed = gs == null;
-    var tot = fb != null && I.ib != null ? (1 + fb) * (1 + I.ib * share) - 1 : null;
+    var sBar = assumed ? share : (f.gs.bar || 0) / 100, sCoin = assumed ? 0 : (f.gs.coin || 0) / 100;
+    var coinApprox = sCoin > 0 && I.cb == null, cbv = I.cb != null ? I.cb : I.ib;
+    var obBar = I.ib != null ? I.ib * sBar : null, obCoin = I.ib != null && sCoin > 0 ? cbv * sCoin : 0;
+    var ob = obBar != null ? obBar + obCoin : null;
+    var tot = fb != null && ob != null ? (1 + fb) * (1 + ob) - 1 : null;
     var aum = f.units && f.navR ? f.units * f.navR : f.aum;
-    return { P: P, fb: fb, share: share, assumed: assumed, tot: tot, aum: aum, halted: !!(f.st && /ممنوع|متوقف/.test(f.st)) };
+    return { P: P, fb: fb, ob: ob, obBar: obBar, obCoin: obCoin, sBar: sBar, sCoin: sCoin, coinApprox: coinApprox, share: share, assumed: assumed, tot: tot, aum: aum, halted: !!(f.st && /ممنوع|متوقف/.test(f.st)) };
   }
   function askQ() {
     var I = intr(), L = ranked(I).slice(0, 3).map(function (x) { return x.f.s + " (حباب کل " + sp(x.c.tot * 100) + ")"; }).join("، ");
-    return "صندوق‌های طلای بورس کالا را بر اساس حباب صندوق نسبت به NAV ابطال، حباب ذاتی گواهی شمش (" + sp(I.ib * 100) + ") و حباب کل مقایسه کن" + (L ? "؛ ارزان‌ترین‌ها: " + L : "") + ". کدام برای خرید امروز مناسب‌تر است و ریسک‌ها چیست؟";
+    return "صندوق‌های طلای بورس کالا را بر اساس حباب نسبت به گواهی (قیمت ÷ NAV ابطال)، حباب نسبت به انس (حباب ذاتی گواهی شمش " + sp(I.ib * 100) + " × سهم طلا) و حباب کل مقایسه کن" + (L ? "؛ ارزان‌ترین‌ها: " + L : "") + ". کدام برای خرید امروز مناسب‌تر است و ریسک‌ها چیست؟";
   }
   function visible(I) {
     var q = (UI.q || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک").trim();
@@ -101,14 +112,15 @@
   var COLS = [
     ["rk", "رتبه", function (x) { return x.rank || null; }],
     ["s", "نماد", function (x) { return x.f.s; }],
+    ["fb", "حباب نسبت به گواهی", function (x) { return x.c.fb; }],
+    ["ob", "حباب نسبت به انس", function (x) { return x.c.ob; }],
+    ["tot", "حباب کل", function (x) { return x.c.tot; }],
     ["last", "آخرین", function (x) { return x.f.last; }],
     ["close", "پایانی", function (x) { return x.f.close; }],
     ["chL", "تغییر آخرین", function (x) { return x.f.chL; }],
     ["navR", "NAV ابطال", function (x) { return x.f.navR; }],
     ["navI", "NAV صدور", function (x) { return x.f.navI; }],
-    ["fb", "حباب صندوق", function (x) { return x.c.fb; }],
     ["share", "سهم طلا", function (x) { return x.c.share; }],
-    ["tot", "حباب کل", function (x) { return x.c.tot; }],
     ["val", "ارزش معاملات", function (x) { return x.f.val; }],
     ["vol", "حجم", function (x) { return x.f.vol; }],
     ["tc", "دفعات", function (x) { return x.f.tc; }],
@@ -119,7 +131,7 @@
     ["mgr", "مدیر", function (x) { return x.f.mgr || ""; }],
     ["navD", "تاریخ NAV", function (x) { return x.f.navD || ""; }]
   ];
-  var UNIT = { last: "ریال", close: "ریال", navR: "ریال", navI: "ریال", val: "میلیارد تومان", realIn: "میلیارد تومان", aum: "همت", vol: "واحد" };
+  var UNIT = { fb: "قیمت ÷ NAV − ۱", ob: "ذاتی گواهی × سهم", tot: "(۱+گواهی)(۱+انس)−۱", last: "ریال", close: "ریال", navR: "ریال", navI: "ریال", val: "میلیارد تومان", realIn: "میلیارد تومان", aum: "همت", vol: "واحد" };
   function cellHTML(k, x) {
     var f = x.f, c = x.c;
     switch (k) {
@@ -129,6 +141,7 @@
       case "chL": return '<span class="' + cl(f.chL) + '">' + sp(f.chL) + "</span>";
       case "navR": return num(f.navR); case "navI": return num(f.navI);
       case "fb": return '<span class="' + cl(-c.fb) + '">' + sp(c.fb == null ? null : c.fb * 100) + "</span>";
+      case "ob": return '<span class="' + cl(-c.ob) + '">' + sp(c.ob == null ? null : c.ob * 100) + "</span>" + (c.sCoin > 0 ? '<small class="gf-nm">شمش ' + sp(c.obBar * 100) + " + سکه " + sp(c.obCoin * 100) + (c.coinApprox ? " (تقریب)" : "") + "</small>" : "");
       case "share": return faD((c.share * 100).toFixed(1)) + "٪" + (c.assumed ? '<sup class="gf-as" title="سهم واقعی پیدا نشد؛ فرض">فرض</sup>' : "");
       case "tot": return '<b class="' + cl(-c.tot) + '">' + sp(c.tot == null ? null : c.tot * 100) + "</b>";
       case "val": return num(bT(f.val), 1); case "vol": return num(f.vol); case "tc": return num(f.tc);
@@ -175,6 +188,9 @@
       ".gf-rk{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}",
       ".gf-rk li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;background:var(--s2,#1a2230);border:1px solid var(--line,#222b3a);border-radius:10px;padding:8px 10px;min-height:44px}",
       ".gf-rk li.gf-top{border-color:var(--up,#34d399)}.gf-rk .i{font-weight:700;color:var(--mut,#9aa6b8);min-width:1.6em;text-align:center}.gf-rk .t{min-width:0}.gf-rk .t small{display:block;color:var(--mut,#9aa6b8);font-size:11px;overflow-wrap:anywhere}.gf-rk .b{font-weight:700;direction:ltr;unicode-bidi:isolate}",
+      ".gf-chips3{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.gf-c{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--s3,#222b3b);white-space:nowrap}.gf-c i{font-style:normal;color:var(--mut,#9aa6b8)}",
+      ".gf-c.neg{color:var(--up,#34d399)}.gf-c.pos{color:var(--dn,#f87171)}.gf-c.main{font-weight:700;border:1px solid currentColor}",
+      ".gf-ex{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#222b3a)}",
       ".gf-note{font-size:11.5px;color:var(--mut,#9aa6b8);line-height:1.8}",
       ".gf-st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm,13px)}.gf-st i{width:8px;height:8px;border-radius:50%;background:var(--mut,#9aa6b8)}.gf-st i.on{background:var(--up,#34d399)}",
       ".gf-more{min-height:44px;width:100%;border-radius:10px;border:1px dashed var(--line-strong,#313d52);background:none;color:inherit;cursor:pointer}",
@@ -186,12 +202,13 @@
     var r = D.createElement("div"); r.id = "gfRoot"; r.className = "gf-root"; r.setAttribute("data-keep", "");
     r.innerHTML =
       '<div class="gf-sum" id="gfSum"></div>' +
-      '<div class="gf-fx" id="gfFx"><b>فرمول‌ها</b><br>' +
-      '<code>حباب صندوق = قیمت ÷ NAV ابطال − ۱</code><br>' +
-      '<code>ارزش ذاتی هر گرم شمش = انس × دلار آزاد ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵</code><br>' +
-      '<code>حباب ذاتی = قیمت هر گرم گواهی شمش ÷ ارزش ذاتی − ۱</code><br>' +
-      '<code>حباب کل = (۱ + حباب صندوق) × (۱ + حباب ذاتی × سهم طلا از دارایی) − ۱</code>' +
-      '<div class="gf-note">سهم طلا = شمش + سکه از آخرین ترکیب دارایی هر صندوق (fundbase.ir). سکه حباب جداگانه دارد و این‌جا با حباب شمش تقریب زده شده. جایی که سهم واقعی پیدا نشد، با «فرض» علامت خورده و از عدد زیر استفاده می‌شود.</div></div>' +
+      '<div class="gf-fx" id="gfFx"><b>سه حباب هر صندوق</b><br>' +
+      '<code>۱) حباب نسبت به گواهی = قیمت صندوق ÷ NAV ابطال − ۱</code> <span class="gf-note">(NAV با قیمت گواهی‌ها ارزش‌گذاری می‌شود)</span><br>' +
+      '<code>۲) حباب نسبت به انس = حباب ذاتی گواهی شمش × سهم شمش + حباب ذاتی گواهی سکه × سهم سکه</code><br>' +
+      '<code>   حباب ذاتی گواهی = قیمت گواهی ÷ (انس × دلار آزاد ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵) − ۱</code><br>' +
+      '<code>۳) حباب کل = (۱ + حباب نسبت به گواهی) × (۱ + حباب نسبت به انس) − ۱</code>' +
+      '<div class="gf-ex" id="gfEx"></div>' +
+      '<div class="gf-note">سهم شمش و سکه از آخرین ترکیب دارایی هر صندوق (fundbase.ir)؛ سکه با حباب ذاتی گواهی سکه حساب می‌شود (نه با شمش). نقره و نقد حباب طلا ندارند. جایی که ترکیب دارایی پیدا نشد «فرض» خورده و سهم فرضی (شمش) به کار رفته. منفی = ارزان‌تر.</div></div>' +
       '<div class="gf-bar" id="gfBar">' +
       '<label>ارزش معاملات بیش از <input id="gfMin" type="number" inputmode="decimal" min="0" step="10" aria-label="حداقل ارزش معاملات (میلیارد تومان)"> میلیارد ت</label>' +
       '<span class="gf-chips">' + [0, 10, 50, 100, 500].map(function (v) { return '<button type="button" class="gf-chip" data-gfmin="' + v + '">' + (v ? faD(v) : "همه") + "</button>"; }).join(" ") + "</span>" +
@@ -201,7 +218,7 @@
       '<input id="gfQ" type="search" placeholder="جستجو: نماد یا مدیر" aria-label="جستجوی صندوق">' +
       '<button type="button" class="gf-chip" id="gfRef" title="به‌روزرسانی">↻</button>' +
       '<span class="gf-st" id="gfSt"></span></div>' +
-      '<div><h4 style="margin:4px 0 8px">رتبه‌بندی: منفی‌ترین حباب کل اول <small class="mut" id="gfRkN"></small></h4><ol class="gf-rk" id="gfRk"></ol><button type="button" class="gf-more" id="gfMore"></button></div>' +
+      '<div><h4 style="margin:4px 0 8px">رتبه‌بندی: منفی‌ترین حباب کل اول (ارزان‌ترین) <small class="mut" id="gfRkN"></small></h4><ol class="gf-rk" id="gfRk"></ol><button type="button" class="gf-more" id="gfMore"></button></div>' +
       '<div class="gf-scroll" id="gfScroll"><table class="gf-t" id="gfT"><thead><tr>' + COLS.map(function (c) { return '<th class="c-' + c[0] + '" data-c="' + c[0] + '"><button type="button" data-gfsort="' + c[0] + '">' + c[1] + (UNIT[c[0]] ? "<small>" + UNIT[c[0]] + "</small>" : "<small>&nbsp;</small>") + "</button></th>"; }).join("") + '</tr></thead><tbody id="gfTb"></tbody></table></div>' +
       '<div class="gf-note" id="gfSrc"></div>';
     // events (delegated, bound once on the persistent node)
@@ -236,9 +253,21 @@
     setTxt(g("usd"), kv("دلار آزاد", num(I.u.v) + " ت", esc(I.u.src)));
     setTxt(g("cert"), kv("گواهی شمش (هر گرم)", num(I.c.v) + " ت", esc(I.c.src) + " · هر گواهی ۰٫۱ گرم"));
     setTxt(g("iv"), kv("ارزش ذاتی هر گرم", num(I.iv) + " ت", "انس × دلار ÷ ۳۱٫۱۰۳۵ × ۰٫۹۹۵"));
-    setTxt(g("ib"), kv("حباب ذاتی گواهی", sp(I.ib == null ? null : I.ib * 100), I.ib == null ? "داده کافی نیست" : I.ib < 0 ? "گواهی ارزان‌تر از انس × دلار" : "گواهی گران‌تر از انس × دلار", cl(-I.ib)));
+    setTxt(g("ib"), kv("حباب ذاتی گواهی شمش (نسبت به انس)", sp(I.ib == null ? null : I.ib * 100), I.ib == null ? "داده کافی نیست" : I.ib < 0 ? "گواهی ارزان‌تر از انس × دلار" : "گواهی گران‌تر از انس × دلار", cl(-I.ib)));
     var open = mktOpen();
     setTxt(g("mk"), kv("بازار صندوق‌ها", open ? "باز (زنده)" : "بسته (پایانی)", "شنبه تا چهارشنبه ۹:۰۰ تا ۱۲:۳۰ · مبنا: " + (basis() === "last" ? "آخرین" : "پایانی"), open ? "up" : ""));
+  }
+  function chip(lbl, v, main) { return '<span class="gf-c ' + (v == null ? "" : v < 0 ? "neg" : v > 0 ? "pos" : "") + (main ? " main" : "") + '"><i>' + lbl + "</i> " + (v == null ? "—" : (v < 0 ? "▼ " : v > 0 ? "▲ " : "") + sp(v * 100)) + "</span>"; }
+  function paintEx(I, top) {
+    var ex = ROOT.querySelector("#gfEx"); if (!ex) return;
+    if (!top) { setTxt(ex, ""); return; }
+    var f = top.f, c = top.c, p = function (v) { return sp(v * 100); };
+    var h = "<b>مثال با عددهای واقعی، صندوق اول رتبه‌بندی (" + esc(f.s) + "):</b><br>" +
+      "۱) " + num(c.P) + " ÷ " + num(f.navR) + " − ۱ = <b>" + p(c.fb) + "</b><br>" +
+      "۲) حباب ذاتی شمش " + p(I.ib) + " × " + faD((c.sBar * 100).toFixed(1)) + "٪" +
+      (c.sCoin > 0 ? " + حباب ذاتی سکه " + p(c.coinApprox ? I.ib : I.cb) + (c.coinApprox ? " (تقریب با شمش)" : "") + " × " + faD((c.sCoin * 100).toFixed(1)) + "٪" : "") + " = <b>" + p(c.ob) + "</b><br>" +
+      "۳) (۱ + " + p(c.fb) + ") × (۱ + " + p(c.ob) + ") − ۱ = <b>" + p(c.tot) + "</b>";
+    setTxt(ex, h);
   }
   function paint() {
     if (!ROOT) return;
@@ -250,26 +279,27 @@
     if (bs) bs.value = UI.basis; if (ok) ok.checked = UI.onlyOk; if (q && D.activeElement !== q && q.value !== UI.q) q.value = UI.q;
     [].forEach.call(ROOT.querySelectorAll("[data-gfmin]"), function (b) { b.classList.toggle("on", +b.dataset.gfmin === UI.minVal); });
     // ranking
-    var rk = ranked(I); rk.forEach(function (x, i) { x.rank = i + 1; });
+    var rk = ranked(I); rk.forEach(function (x, i) { x.rank = i + 1; }); paintEx(I, rk[0]);
     var rmap = {}; rk.forEach(function (x) { rmap[x.f.s] = x.rank; });
     var ol = ROOT.querySelector("#gfRk"), show = UI.all ? rk : rk.slice(0, 10);
     setTxt(ROOT.querySelector("#gfRkN"), "(" + faD(rk.length) + " صندوق پس از فیلتر)");
     setTxt(ol, show.map(function (x) {
       var c = x.c, f = x.f;
-      return '<li class="' + (x.rank <= 3 ? "gf-top" : "") + '" data-s="' + esc(f.s) + '"><span class="i">' + (x.rank <= 3 ? "★" : "") + faD(x.rank) + '</span><span class="t"><b>' + esc(f.s) + "</b>" + (x.rank <= 3 ? ' <small style="display:inline" class="up">پیشنهاد ارزان</small>' : "") +
-        "<small>صندوق " + sp(c.fb * 100) + " · ذاتی " + sp(I.ib * 100) + " × سهم " + faD((c.share * 100).toFixed(0)) + "٪" + (c.assumed ? " (فرض)" : "") + " · ارزش " + num(bT(f.val), 1) + " میلیارد ت · ۳۰ روز " + sp(f.r30) + "</small></span>" +
+      return '<li class="' + (x.rank <= 3 ? "gf-top" : "") + '" data-s="' + esc(f.s) + '"><span class="i">' + (x.rank <= 3 ? "★" : "") + faD(x.rank) + '</span><span class="t"><b>' + esc(f.s) + "</b>" + (x.rank <= 3 ? ' <small style="display:inline" class="up">ارزان‌تر</small>' : "") +
+        '<span class="gf-chips3">' + chip("نسبت به گواهی", c.fb) + chip("نسبت به انس", c.ob) + chip("کل", c.tot, 1) + "</span>" +
+        "<small>ارزش معاملات " + num(bT(f.val), 1) + " میلیارد ت · حجم " + num(f.vol) + " · سهم طلا " + faD((c.share * 100).toFixed(0)) + "٪" + (c.assumed ? " (فرض)" : "") + " · ۳۰ روز " + sp(f.r30) + "</small></span>" +
         '<span class="b ' + cl(-c.tot) + '">' + sp(c.tot * 100) + "</span></li>";
     }).join("") || '<li><span class="i">—</span><span class="t">هیچ صندوقی با این فیلتر نیست.</span><span></span></li>');
     var mb = ROOT.querySelector("#gfMore"); if (mb) { mb.style.display = rk.length > 10 ? "" : "none"; setTxt(mb, UI.all ? "نمایش ۱۰ مورد اول" : "نمایش همه " + faD(rk.length) + " صندوق"); }
     // table
     var rows = visible(I); rows.forEach(function (x) { x.rank = rmap[x.f.s] || null; });
-    var col = COLS.find(function (c) { return c[0] === UI.sort; }) || COLS[9];
+    var col = COLS.find(function (c) { return c[0] === UI.sort; }) || COLS.find(function (c) { return c[0] === "tot"; });
     rows.sort(function (a, b) { var va = col[2](a), vb = col[2](b); var na = va == null || va === "", nb = vb == null || vb === ""; if (na && nb) return 0; if (na) return 1; if (nb) return -1; return (typeof va === "string" ? va.localeCompare(vb, "fa") : va - vb) * UI.dir; });
     [].forEach.call(ROOT.querySelectorAll("#gfT th"), function (th) { var on = th.dataset.c === UI.sort; th.classList.toggle("on", on); th.setAttribute("aria-sort", on ? (UI.dir > 0 ? "ascending" : "descending") : "none"); });
     var tb = ROOT.querySelector("#gfTb"), keep = {};
     rows.forEach(function (x) {
       var tr = ROWS[x.f.s];
-      if (!tr) { tr = D.createElement("tr"); tr.dataset.s = x.f.s; tr.innerHTML = COLS.map(function (c) { return '<td class="c-' + c[0] + (["s", "mgr", "navD", "share"].indexOf(c[0]) < 0 ? " n" : "") + '" data-c="' + c[0] + '"></td>'; }).join(""); ROWS[x.f.s] = tr; }
+      if (!tr) { tr = D.createElement("tr"); tr.dataset.s = x.f.s; tr.innerHTML = COLS.map(function (c) { return '<td class="c-' + c[0] + (["s", "mgr", "navD", "share", "ob"].indexOf(c[0]) < 0 ? " n" : "") + '" data-c="' + c[0] + '"></td>'; }).join(""); ROWS[x.f.s] = tr; }
       COLS.forEach(function (c, i) { setTxt(tr.children[i], cellHTML(c[0], x)); });
       tr.classList.toggle("gf-top", !!x.rank && x.rank <= 3);
       keep[x.f.s] = 1; tb.appendChild(tr);

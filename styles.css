@@ -5,36 +5,56 @@
 
 /* ---------- 1. Tokens ---------- */
 :root,body.dark{
-  /* surfaces */
-  --bg:#0b0f17;--s1:#121924;--s2:#1a2230;--s3:#222b3b;
-  --line:#222b3a;--line-strong:#313d52;
-  /* text */
-  --tx:#e8edf5;--mut:#9aa6b8;
-  /* meaning (text-safe on every surface, >=4.5:1) */
-  --up:#34d399;--dn:#f87171;--warn:#fbbf24;--acc:#a5b4fc;
-  --up-soft:#13302a;--dn-soft:#3a1c22;--warn-soft:#33291a;--acc-soft:#232650;
-  /* accent fill (buttons) */
-  --acc-fill:#4f46e5;--acc-fill-hi:#5b52f0;--on-acc:#fff;
-  --tp-bg:#171c33;--tp-line:#4b4fa8;
-  --scrim:rgba(3,6,12,.6);
-  --shadow-1:0 1px 2px rgba(0,0,0,.35);
-  --shadow-2:0 12px 32px -12px rgba(0,0,0,.65);
+  /* surfaces — deep navy/indigo family (no pure black) */
+  --bg:#0f1630;--bg2:#16213e;--s1:#18233f;--s1b:#1c2849;--s2:#212e52;--s3:#29395f;
+  --line:#2a3862;--line-strong:#3b4c7e;
+  /* text — soft off-white, never pure white */
+  --tx:#e8ecf5;--mut:#a7b2c9;
+  /* meaning (text-safe on every surface, >=4.5:1) — green = up, coral = down */
+  --up:#34d399;--dn:#fd8a9c;--warn:#fbbf24;--acc:#a5b4fc;
+  --up-soft:#123532;--dn-soft:#3b1f30;--warn-soft:#352c22;--acc-soft:#262c5e;
+  /* accent family: indigo → teal, amber highlight */
+  --acc2:#5eead4;--acc3:#fbbf24;
+  --acc-fill:#4f46e5;--acc-fill-hi:#5b52f0;--acc-fill2:#0e7490;--on-acc:#f8fafc;
+  --tp-bg:#1d2350;--tp-line:#5a5fc4;
+  --scrim:rgba(8,12,28,.62);
+  --shade:15,22,48;               /* rgb of --bg, for shadows */
+  --shadow-1:0 1px 2px rgba(5,9,24,.45),0 4px 14px -8px rgba(5,9,24,.6);
+  --shadow-2:0 14px 36px -12px rgba(5,9,24,.75);
+  --shadow-up:0 -10px 28px -16px rgba(5,9,24,.8);
+  --glow:0 0 0 1px rgba(165,180,252,.08),0 10px 30px -14px rgba(79,70,229,.45);
   color-scheme:dark;
 }
 /* legacy names, declared on body so they follow the theme class */
 body{--card:var(--s1);--card2:var(--s2);--txt:var(--tx)}
 body.light{
-  --bg:#f5f7fa;--s1:#ffffff;--s2:#eef2f6;--s3:#e6ebf1;
-  --line:#e3e8ef;--line-strong:#cfd7e2;
-  --tx:#111827;--mut:#566070;
-  --up:#15703b;--dn:#b91c1c;--warn:#92400e;--acc:#4338ca;
-  --up-soft:#e3f6ea;--dn-soft:#fbe6e6;--warn-soft:#fdf1de;--acc-soft:#eceefe;
-  --acc-fill:#4f46e5;--acc-fill-hi:#4338ca;--on-acc:#fff;
-  --tp-bg:#f3f4ff;--tp-line:#a5adf5;
-  --scrim:rgba(15,23,42,.4);
-  --shadow-1:0 1px 2px rgba(15,23,42,.06);
-  --shadow-2:0 12px 32px -12px rgba(15,23,42,.22);
+  /* surfaces — warm ivory → soft blue-grey (no pure white) */
+  --bg:#f5f3ee;--bg2:#eef2f8;--s1:#fcfbf8;--s1b:#f5f6f9;--s2:#eef1f6;--s3:#e4e9f1;
+  --line:#e0e2e6;--line-strong:#cdd3dd;
+  --tx:#1f2937;--mut:#525c6b;
+  --up:#13703a;--dn:#be123c;--warn:#92400e;--acc:#4338ca;
+  --up-soft:#e1f4e8;--dn-soft:#fce7eb;--warn-soft:#fbf0dc;--acc-soft:#e9ebfb;
+  --acc2:#0f766e;--acc3:#b45309;
+  --acc-fill:#4f46e5;--acc-fill-hi:#4338ca;--acc-fill2:#0e7490;--on-acc:#f8fafc;
+  --tp-bg:#f1f2fd;--tp-line:#a5adf5;
+  --scrim:rgba(31,41,55,.38);
+  --shade:31,41,55;
+  --shadow-1:0 1px 2px rgba(31,41,55,.06),0 4px 14px -8px rgba(31,41,55,.14);
+  --shadow-2:0 14px 36px -12px rgba(31,41,55,.24);
+  --shadow-up:0 -10px 28px -18px rgba(31,41,55,.28);
+  --glow:0 0 0 1px rgba(67,56,202,.06),0 10px 28px -16px rgba(67,56,202,.30);
   color-scheme:light;
+}
+/* derived gradients (declared on body so they follow the theme class) */
+body,body.dark,body.light{
+  --bg-grad:radial-gradient(120% 60% at 100% 0%,color-mix(in srgb,var(--acc-fill) 14%,transparent),transparent 60%),
+            radial-gradient(90% 50% at 0% 100%,color-mix(in srgb,var(--acc-fill2) 12%,transparent),transparent 60%),
+            linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  --card-grad:linear-gradient(160deg,var(--s1b) 0%,var(--s1) 55%);
+  --acc-grad:linear-gradient(135deg,var(--acc-fill) 0%,var(--acc-fill2) 100%);
+  --acc-grad-hi:linear-gradient(135deg,var(--acc-fill-hi) 0%,var(--acc-fill2) 100%);
+  --bar-grad:linear-gradient(180deg,var(--acc2),var(--acc-fill) 60%,var(--acc3));
+  --t-fast:.15s;--t-med:.22s;
 }
 :root{
   /* spacing 4/8/12/16/24 */
@@ -157,7 +177,7 @@ header{
   scroll-snap-type:x proximity;scroll-padding-inline:var(--pad);
   background:var(--s1);border-top:1px solid var(--line);
   padding:var(--sp2) var(--pad-r) calc(var(--sp2) + env(safe-area-inset-bottom)) var(--pad);
-  box-shadow:0 -8px 24px -16px rgba(0,0,0,.5);
+  box-shadow:var(--shadow-up);
 }
 #tabs::-webkit-scrollbar{display:none}
 #tabs button{
@@ -587,3 +607,77 @@ footer#foot{max-width:var(--max);margin:0 auto;text-align:center;font-size:var(-
 .dabox .dafoot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);flex-wrap:wrap;margin-top:var(--sp2)}
 .dabox>.typing{padding:var(--sp3) 0}
 .ask{white-space:normal;text-align:start}
+
+/* =========================================================
+   v7 — colour harmony layer (navy/ivory surfaces, indigo→teal accents)
+   ========================================================= */
+body{background-color:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;min-height:100dvh}
+header{
+  /* no backdrop-filter here: it would become the containing block of the fixed #tabs inside header */
+  background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,var(--bg2)));
+  border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent);
+}
+.top h1{background:linear-gradient(90deg,var(--tx),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.top h1{color:var(--tx)}}
+
+/* cards: soft gradient surface, soft border, gentle lift */
+.card{
+  background:var(--card-grad);
+  border-color:color-mix(in srgb,var(--line) 85%,transparent);
+  transition:border-color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease),transform var(--t-med) var(--ease);
+}
+@media (hover:hover){.card:hover{border-color:var(--line-strong);box-shadow:var(--glow);transform:translateY(-1px)}}
+.card.tp{background:linear-gradient(150deg,var(--tp-bg) 0%,color-mix(in srgb,var(--tp-bg) 70%,var(--acc-fill2)) 100%)}
+.card h3{color:var(--tx)}
+
+/* section headers with a thin accent bar */
+.sec{display:flex;align-items:center;gap:var(--sp2)}
+.sec::before{content:"";flex:none;width:4px;height:1.1em;border-radius:var(--r-pill);background:var(--bar-grad)}
+#featList h4{border-inline-start:3px solid var(--acc-fill);padding-inline-start:var(--sp2)}
+
+/* tab bar: tinted glass + gradient active pill & indicator */
+#tabs{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--s1) 92%,transparent),var(--s1));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-top-color:color-mix(in srgb,var(--line) 80%,transparent);
+}
+#tabs button{transition:color var(--t-fast) var(--ease),background var(--t-med) var(--ease),transform var(--t-fast) var(--ease)}
+#tabs button:active{transform:scale(.96)}
+#tabs button.on{background:linear-gradient(135deg,var(--acc-soft),color-mix(in srgb,var(--acc-soft) 82%,var(--acc-fill2)))}
+#tabs button.on::after{background:var(--acc-grad);box-shadow:0 0 10px color-mix(in srgb,var(--acc-fill) 55%,transparent)}
+@media (min-width:768px){#tabs{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}#tabs button.on{background:none}}
+
+/* primary buttons & selected pills use the accent gradient */
+.ask,.form button,.acts button,#scanGo,.bar button,#aiGo,.aibar button,#aiFab,.tf.on,.aim.user{background:var(--acc-grad)}
+.ask,.form button,.acts button,#scanGo,.bar button,#aiGo,.aibar button,#aiFab{
+  box-shadow:0 6px 16px -8px color-mix(in srgb,var(--acc-fill) 70%,transparent);
+  transition:background var(--t-fast),box-shadow var(--t-med) var(--ease),transform var(--t-fast) var(--ease),filter var(--t-fast);
+}
+.ask:hover,.form button:hover,.acts button:hover,#scanGo:hover,.bar button:hover,.aibar button:hover,#aiFab:hover{background:var(--acc-grad-hi);filter:brightness(1.06)}
+.tf.on{border-color:transparent}
+.ghost,.acts .ghost{box-shadow:none}
+.chip,.tf,.x-tools button,#mainMic,#searchOut button,.cti,#sheetClose{transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast),transform var(--t-fast) var(--ease)}
+.chip.on{background:linear-gradient(135deg,var(--acc-soft),color-mix(in srgb,var(--acc-soft) 86%,var(--acc-fill2)))}
+@media (hover:hover){.cti:hover{border-color:var(--line-strong)}}
+
+/* inputs: soft surface, accent focus ring */
+#search,.form input,.form select,textarea{transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+#search:focus,.form input:focus,.form select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+
+/* inner tiles pick up a whisper of the card gradient */
+.istat>div,.hz>div,.lv,.cti{background:linear-gradient(160deg,var(--s2),color-mix(in srgb,var(--s2) 85%,var(--s1)))}
+
+/* semantic pills keep their meaning with a soft edge */
+.sig.long,.sigbox.up{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--up) 22%,transparent)}
+.sig.short,.sigbox.dn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dn) 22%,transparent)}
+.pbar{background:var(--s3)}
+
+/* sheets */
+#sheet .in,#aiSheet .in{background:linear-gradient(180deg,var(--s1b),var(--s1))}
+.ctbar{background:var(--s1b)}
+#toast{background:var(--tx);color:var(--bg)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .card:hover{transform:none!important}
+}

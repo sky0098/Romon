@@ -91,6 +91,65 @@ const ind={
   const den=n*sxx-sx*sx;if(!den)return null;const b=(n*sxy-sx*sy)/den,a=(sy-b*sx)/n;let ss=0,st=0;const my=sy/n;for(let i=0;i<n;i++){ss+=(y[i]-(a+b*i))**2;st+=(y[i]-my)**2;}
   return {a,b,r2:st?1-ss/st:0,sd:Math.sqrt(ss/Math.max(1,n-2)),end:a+b*(n-1)};}
 };
+/* extra full-length indicator series for the chart tools (all return arrays aligned to k; null where undefined) */
+Object.assign(ind,{
+ hl2n(k,i,n){if(i<n-1||i>=k.length)return null;let hh=-Infinity,ll=Infinity;for(let j=i-n+1;j<=i;j++){hh=Math.max(hh,k[j].h);ll=Math.min(ll,k[j].l);}return (hh+ll)/2;},
+ ichiSeries(k,t=9,kj=26,sb=52){const L=k.length,N=L+kj,ten=new Array(L).fill(null),kij=new Array(L).fill(null),sa=new Array(N).fill(null),sbb=new Array(N).fill(null),chi=new Array(L).fill(null);
+  for(let i=0;i<L;i++){ten[i]=ind.hl2n(k,i,t);kij[i]=ind.hl2n(k,i,kj);if(ten[i]!=null&&kij[i]!=null)sa[i+kj]=(ten[i]+kij[i])/2;const b=ind.hl2n(k,i,sb);if(b!=null)sbb[i+kj]=b;if(i-kj>=0)chi[i-kj]=k[i].c;}
+  return {ten,kij,sa,sb:sbb,chi};},
+ vwap(k,n=20){const o=new Array(k.length).fill(null);let pv=0,v=0;for(let i=0;i<k.length;i++){const tp=(k[i].h+k[i].l+k[i].c)/3,vi=k[i].v||0;pv+=tp*vi;v+=vi;if(i>=n){const o2=k[i-n],t2=(o2.h+o2.l+o2.c)/3;pv-=t2*(o2.v||0);v-=(o2.v||0);}if(i>=n-1&&v>0)o[i]=pv/v;}return o;},
+ psar(k,step=0.02,max=0.2){const L=k.length,o=new Array(L).fill(null);if(L<3)return o;let up=k[1].c>=k[0].c,af=step,ep=up?Math.max(k[0].h,k[1].h):Math.min(k[0].l,k[1].l),sar=up?Math.min(k[0].l,k[1].l):Math.max(k[0].h,k[1].h);o[1]=sar;
+  for(let i=2;i<L;i++){sar=sar+af*(ep-sar);if(up){sar=Math.min(sar,k[i-1].l,k[i-2].l);if(k[i].l<sar){up=false;sar=ep;ep=k[i].l;af=step;}else if(k[i].h>ep){ep=k[i].h;af=Math.min(max,af+step);}}
+   else{sar=Math.max(sar,k[i-1].h,k[i-2].h);if(k[i].h>sar){up=true;sar=ep;ep=k[i].h;af=step;}else if(k[i].l<ep){ep=k[i].l;af=Math.min(max,af+step);}}o[i]=sar;}return o;},
+ supertrend(k,n=10,m=3){const L=k.length,a=ind.atr(k,n),up=new Array(L).fill(null),dn=new Array(L).fill(null),dir=new Array(L).fill(0);let fu=null,fl=null,d=1;
+  for(let i=0;i<L;i++){if(a[i]==null)continue;const hl=(k[i].h+k[i].l)/2,bu=hl+m*a[i],bl=hl-m*a[i];const pc=i?k[i-1].c:k[i].c;
+   fu=fu==null||bu<fu||pc>fu?bu:fu;fl=fl==null||bl>fl||pc<fl?bl:fl;if(d===1&&k[i].c<fl)d=-1;else if(d===-1&&k[i].c>fu)d=1;dir[i]=d;if(d===1)up[i]=fl;else dn[i]=fu;}return {up,dn,dir};},
+ cci(k,n=20){const tp=k.map(c=>(c.h+c.l+c.c)/3),sm=ind.sma(tp,n);return tp.map((v,i)=>{if(sm[i]==null)return null;let md=0;for(let j=i-n+1;j<=i;j++)md+=Math.abs(tp[j]-sm[i]);md/=n;return md?(v-sm[i])/(0.015*md):0;});},
+ willr(k,n=14){return k.map((c,i)=>{if(i<n-1)return null;let hh=-Infinity,ll=Infinity;for(let j=i-n+1;j<=i;j++){hh=Math.max(hh,k[j].h);ll=Math.min(ll,k[j].l);}return hh>ll?(hh-c.c)/(hh-ll)*-100:-50;});}
+});
+/* ---- user indicator catalogue (picker): overlay on price or sub-pane; params editable ---- */
+const PAL=["#22d3ee","#f472b6","#a3e635","#fb923c","#c084fc","#facc15","#60a5fa","#f87171"];
+const INDS={
+ ema:{n:"EMA",t:"میانگین متحرک نمایی",ov:1,p:[["n","دوره",20,1,500]]},
+ sma:{n:"SMA",t:"میانگین متحرک ساده",ov:1,p:[["n","دوره",50,1,500]]},
+ bb:{n:"BB",t:"باند بولینگر",ov:1,p:[["n","دوره",20,2,300],["m","انحراف",2,0.5,5]]},
+ ichi:{n:"Ichimoku",t:"ابر ایچیموکو",ov:1,p:[["t","تنکان",9,2,100],["k","کیجون",26,2,200],["s","سنکو B",52,2,300]]},
+ vwap:{n:"VWAP",t:"میانگین وزنی حجمی (غلتان)",ov:1,p:[["n","دوره",20,1,500]],vol:1},
+ psar:{n:"SAR",t:"پارابولیک SAR",ov:1,p:[["s","گام",0.02,0.001,0.5],["m","حداکثر",0.2,0.01,1]]},
+ st:{n:"Supertrend",t:"سوپرترند",ov:1,p:[["n","ATR",10,1,200],["m","ضریب",3,0.5,10]]},
+ rsi:{n:"RSI",t:"قدرت نسبی",p:[["n","دوره",14,2,200]]},
+ macd:{n:"MACD",t:"مکدی",p:[["f","سریع",12,1,200],["s","کند",26,2,300],["g","سیگنال",9,1,100]]},
+ stoch:{n:"Stoch",t:"استوکاستیک",p:[["n","دوره",14,2,200],["k","K",3,1,50],["d","D",3,1,50]]},
+ adx:{n:"ADX",t:"ADX و DI",p:[["n","دوره",14,2,200]]},
+ obv:{n:"OBV",t:"حجم تعادلی",p:[],vol:1},
+ mfi:{n:"MFI",t:"جریان پول",p:[["n","دوره",14,2,200]],vol:1},
+ cci:{n:"CCI",t:"شاخص کانال کالا",p:[["n","دوره",20,2,300]]},
+ wr:{n:"%R",t:"ویلیامز %R",p:[["n","دوره",14,2,200]]},
+ vol:{n:"Vol",t:"حجم (پنل جدا)",p:[["n","میانگین",20,1,300]],vol:1}};
+const indLabel=x=>{const D0=INDS[x.id];if(!D0)return x.id;const ps=D0.p.map(q=>x.p&&x.p[q[0]]!=null?x.p[q[0]]:q[2]);return D0.n+(ps.length?" "+ps.map(v=>FA(v)).join("،"):"");};
+/* build chart layers for the active user indicators */
+function userLayers(k,list){const L=[],dots=[],panes=[];let cloud=null,pad=0;const c=k.map(x=>x.c),hasV=k.some(x=>x.v>0),notes=[];
+ (list||[]).forEach((x,j)=>{const D0=INDS[x.id];if(!D0)return;const P=q=>{const v=x.p&&x.p[q]!=null?+x.p[q]:(D0.p.find(y=>y[0]===q)||[])[2];return v;};const col=x.c||PAL[j%PAL.length],nm=indLabel(x);
+  if(D0.vol&&!hasV){notes.push(`${D0.n}: داده حجم ندارد`);return;}
+  switch(x.id){
+   case "ema":L.push({d:ind.ema(c,P("n")).map((v,i)=>i<P("n")-1?null:v),c:col,name:nm,w:1.5});break;
+   case "sma":L.push({d:ind.sma(c,P("n")),c:col,name:nm,w:1.5});break;
+   case "bb":{const b=ind.bb(c,P("n"),P("m"));L.push({d:b.map(v=>v&&v[2]),c:col,name:nm+" بالا",dash:[4,3]},{d:b.map(v=>v&&v[1]),c:col,name:"",w:1},{d:b.map(v=>v&&v[0]),c:col,name:nm+" پایین",dash:[4,3]});break;}
+   case "ichi":{const I=ind.ichiSeries(k,P("t"),P("k"),P("s"));L.push({d:I.ten,c:"#3b82f6",name:"تنکان"},{d:I.kij,c:"#ef4444",name:"کیجون"},{d:I.chi,c:"#a3a3a3",name:"چیکو",w:1},{d:I.sa,c:"#22c55e",name:"سنکو A",w:1,ext:1},{d:I.sb,c:"#f43f5e",name:"سنکو B",w:1,ext:1});cloud={a:I.sa,b:I.sb};pad=Math.max(pad,P("k")+3);break;}
+   case "vwap":L.push({d:ind.vwap(k,P("n")),c:col,name:nm,w:1.6});break;
+   case "psar":dots.push({d:ind.psar(k,P("s"),P("m")),c:col,name:"SAR"});break;
+   case "st":{const S0=ind.supertrend(k,P("n"),P("m"));L.push({d:S0.up,c:"#22c55e",name:nm+" ▲",w:1.8,gap:1},{d:S0.dn,c:"#ef4444",name:nm+" ▼",w:1.8,gap:1});break;}
+   case "rsi":panes.push({id:x.uid,name:nm,series:[{d:ind.rsi(c,P("n")),c:col,name:"RSI"}],levels:[70,50,30],range:[0,100]});break;
+   case "macd":{const M=ind.macd(c,P("f"),P("s"),P("g")),cut=v=>v.map((y,i)=>i<P("s")-1?null:y);panes.push({id:x.uid,name:nm,series:[{d:cut(M.h),type:"hist",name:"هیست"},{d:cut(M.m),c:"#3b82f6",name:"MACD"},{d:cut(M.s),c:"#f59e0b",name:"سیگنال"}],levels:[0]});break;}
+   case "stoch":{const S1=ind.stoch(k,P("n"),P("k"),P("d"));panes.push({id:x.uid,name:nm,series:[{d:S1.k,c:"#3b82f6",name:"K"},{d:S1.d,c:"#f59e0b",name:"D"}],levels:[80,20],range:[0,100]});break;}
+   case "adx":{const A=ind.adx(k,P("n"));panes.push({id:x.uid,name:nm,series:[{d:A.adx,c:col,name:"ADX",w:1.6},{d:A.pdi,c:"#22c55e",name:"+DI"},{d:A.mdi,c:"#ef4444",name:"−DI"}],levels:[25]});break;}
+   case "obv":panes.push({id:x.uid,name:nm,series:[{d:ind.obv(k),c:col,name:"OBV"}]});break;
+   case "mfi":panes.push({id:x.uid,name:nm,series:[{d:ind.mfi(k,P("n")),c:col,name:"MFI"}],levels:[80,20],range:[0,100]});break;
+   case "cci":panes.push({id:x.uid,name:nm,series:[{d:ind.cci(k,P("n")),c:col,name:"CCI"}],levels:[100,0,-100]});break;
+   case "wr":panes.push({id:x.uid,name:nm,series:[{d:ind.willr(k,P("n")),c:col,name:"%R"}],levels:[-20,-80],range:[-100,0]});break;
+   case "vol":panes.push({id:x.uid,name:nm,series:[{d:k.map(b=>b.v||0),type:"hist",c:"#64748b",name:"حجم"},{d:ind.sma(k.map(b=>b.v||0),P("n")),c:col,name:"MA"}]});break;}});
+ return {lines:L,dots,panes,cloud,pad,notes};}
+
 /* candle patterns on the last 3 bars (closeOnly → none) */
 function patterns(k,trendDir){const out=[];const L=k.length;if(L<3)return out;
  const P=(i)=>{const c=k[i],b=Math.abs(c.c-c.o),r=Math.max(c.h-c.l,1e-12);return {c,b,r,up:c.c>c.o,dn:c.c<c.o,us:c.h-Math.max(c.o,c.c),ls:Math.min(c.o,c.c)-c.l,mid:(c.o+c.c)/2};};
@@ -250,25 +309,23 @@ async function tseHistory(item){/* returns daily candles + src/note */
  const bk=tseBaked().find(x=>x.sym===item.sym&&x.cl);if(bk&&bk.cl&&bk.cl.length>4)return {candles:fromCloses(bk.cl),closeOnly:true,src:"ذخیره‌شده",note:`${NOLIVE}؛ ${FA(bk.cl.length)} قیمت پایانی ذخیره‌شده (${ESC((W.BAKED||{}).asOf||"")}) بدون تاریخ نمایش داده می‌شود.`,baked:true};
  throw new Error(NOLIVE+(err?" — "+err:ins?"":" — کد نماد پیدا نشد"));}
 
-/* IME deposit certificates (BCERT in tabs2.js). TGJU slugs = the keys pollCert reads from tgju ajax.json */
+/* IME deposit certificates (BCERT in tabs2.js): daily OHLCV from rahavard365 light-bars through cert_px.js (relay chain),
+   falling back to the candles baked in cert_hist.js (generated from the same API), so a chart always appears.
+   If the cert tab has a newer live price (CL) than the last bar, today's bar is extended with it. */
 const CERT_SLUG={gold:"ime_certificate_gold_bars",silver:"ime_certificate_silver_bars",coin:"ime_certificate_coin"};
-/* offline fallback: last 30 daily closes from api.tgju.org summary-table-data (rial, newest first, as of 1405/09/15; coin already ÷1000) */
-const CERT_BAKED={asOf:"۱۵ آذر ۱۴۰۵",
- dates:["1405/09/15","1405/09/14","1405/09/11","1405/09/10","1405/09/09","1405/09/08","1405/09/07","1405/09/04","1405/09/01","1405/08/30","1405/08/27","1405/08/26","1405/08/24","1405/08/23","1405/08/20","1405/08/19","1405/08/18","1405/08/17","1405/08/16","1405/08/13","1405/08/10","1405/08/09","1405/08/06","1405/08/05","1405/08/04","1405/08/02","1405/07/29","1405/07/28","1405/07/26","1405/07/25"],
- gold:[34200000,34659940,34510010,33950000,34260000,34780130,34770000,34100010,30810010,30900000,32234950,32544000,32360190,33064900,32969890,32880130,33635430,33040990,33799930,34169990,33600870,33519990,34640000,34635000,34970060,34750890,35020000,34550000,34250000,34499990],
- silver:[4379880,4379880,4379880,4389990,4455690,4500050,4460000,4282060,4024410,4010000,4196090,4212000,4279490,4369850,4400010,4439000,4500000,4448970,4570000,4609970,4575020,4570000,4878500,4780000,4840000,4849990,4960000,4919750,4795700,4929400],
- coin:[2602010,2630000,2614100,2575000,2612111,2676085,2666019,2614026,2378899,2385026,2484000,2495000,2481500,2525000,2503000,2510000,2565950,2520000,2598000,2610000,2569000,2560000,2640020,2660000,2660000,2630000,2653008,2650000,2615000,2635001]};
 const certList=()=>((W.BCERT||{}).list||[]);
-async function certHistory(c){const slug=CERT_SLUG[c.k];let err="";
- if(slug){try{const {d,via}=await jgetAny(`https://api.tgju.org/v1/market/indicator/summary-table-data/${slug}`);const rows=(d&&d.data)||[];
-   const k=rows.map(r=>{const v=[r[0],r[1],r[2],r[3]].map(num).map(x=>x/10);if(v.some(x=>!isFinite(x)||x<=0))return null;const t=parseDate(r[7])||parseDate(r[6]);return {t,o:v[0],h:Math.max(...v),l:Math.min(...v),c:v[3],v:0};}).filter(Boolean).sort((a,b)=>a.t-b.t);
-   if(k.length<5)throw new Error("داده کم");fixScale(k);return {candles:k,src:"TGJU"+(via==="مستقیم"?"":" ("+via+")"),note:"قیمت هر گواهی به تومان (تاریخچه روزانه TGJU؛ حجم معاملات در این منبع نیست)."};}catch(e){err=e.message||"خطا";}}
- if(CERT_BAKED[c.k]){const cl=CERT_BAKED[c.k].slice().reverse().map(x=>x/10),ts=CERT_BAKED.dates.slice().reverse().map(parseDate);
-  return {candles:fromCloses(cl,ts),closeOnly:true,src:"ذخیره‌شده",note:`${NOLIVE}؛ ${FA(cl.length)} قیمت پایانی روزانه ذخیره‌شده تا ${CERT_BAKED.asOf} (تومان).`,baked:true};}
- /* no daily history source for this certificate: use the live session ticks collected by the cert tab, if enough */
- let ticks=null;try{ticks=typeof CL!=="undefined"&&CL[c.k]&&CL[c.k].ticks;}catch(e){ticks=null;}
- if(ticks&&ticks.length>=20)return {candles:fromCloses(ticks.slice()),closeOnly:true,src:"تیک‌های جلسه",note:"تاریخچه روزانه این گواهی در دسترس نیست؛ نمودار از قیمت‌های همین جلسه ساخته شده (هر نقطه = یک به‌روزرسانی ۳۰ ثانیه‌ای)."};
- throw new Error(`تاریخچه روزانه «${c.n}» در منابع آزاد پیدا نشد${err?" ("+err+")":""}. قیمت فعلی: ${NF(c.pc,0)} تومان. اگر تاریخچه را داری از بخش «نمودار از فایل اکسل» بارگذاری کن.`);}
+function certLive(k){try{return typeof CL!=="undefined"&&CL[k]?CL[k]:null;}catch(e){return null;}}
+function mergeLive(k,c){const L=certLive(c.k);if(!L||!(L.pc>0)||!L.at||!k.length)return false;const last=k[k.length-1];
+ const day=t=>new Date(t+12600e3).toISOString().slice(0,10);/* Tehran calendar day */
+ if(L.at<=last.t)return false;if(day(L.at)===day(last.t)){last.c=L.pc;last.h=Math.max(last.h,L.pc);last.l=Math.min(last.l,L.pc);return true;}
+ k.push({t:L.at,o:L.pc,h:L.hi||L.pc,l:L.lo||L.pc,c:L.pc,v:0});return true;}
+async function certHistory(c){const P=W.RCertPx;let r=null,err="";
+ if(P){try{r=await P.history(c.k);}catch(e){err=e.message||"خطا";}}
+ if(!r&&P){const k=P.baked(c.k);if(k)r={candles:k,src:"ذخیره‌شده (ره‌آورد ۳۶۵)",baked:true,err};}
+ if(!r)throw new Error(`تاریخچه روزانه «${c.n}» در دسترس نیست${err?" ("+err+")":""}. قیمت فعلی: ${NF(c.pc,0)} تومان. اگر تاریخچه را داری از بخش «نمودار از فایل اکسل» بارگذاری کن.`);
+ const k=r.candles.map(x=>({...x}));const merged=mergeLive(k,c);const H=W.CERT_HIST||{};
+ const note=`قیمت هر گواهی به تومان (${ESC(c.u||"")})؛ کندل روزانه بر پایه آخرین معامله هر روز، با حجم. `+(r.baked?`${NOLIVE}؛ ${FA(k.length)} کندل ذخیره‌شده تا ${ESC(H.asOfFa||H.asOf||"")} از ره‌آورد ۳۶۵.`:`${FA(k.length)} روز معاملاتی اخیر.`)+(merged?" کندل امروز با قیمت زنده تابلو به‌روز شد.":"");
+ return {candles:k,src:r.src,note,baked:!!r.baked};}
 
 /* ---------------- spreadsheet / CSV import ---------------- */
 const XLSX_SRC=["https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js","https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js","xlsx.full.min.js"];
@@ -321,9 +378,11 @@ const store={get(k,d){try{if(W.RStore&&W.RStore.ns)return W.RStore.ns("ta").get(
 const FACTORS=[["trend","روند"],["sr","حمایت/مقاومت"],["vol","حجم"],["pat","الگوها"],["ind","اندیکاتورها"],["fund","فاندامنتال"],["rr","ریسک به ریوارد"]];
 const DEFW={trend:3,sr:2,vol:1,pat:1,ind:2,fund:2,rr:3};
 const TA={seg:"crypto",sel:{crypto:{sym:"BTCUSDT",tf:"4h"},tse:{kind:"idx",key:"total",sym:"شاخص کل",name:"شاخص کل بورس تهران",tf:"D"},cert:{k:"gold",tf:"D"}},
- ovl:{ema:true,bb:true,lv:true,fc:20},node:null,ws:{},req:0,file:null,sugT:0};
-(function restore(){const u=store.get("ui",null);if(u&&typeof u==="object"){if(["crypto","tse","cert"].includes(u.seg))TA.seg=u.seg;if(u.sel)["crypto","tse","cert"].forEach(s=>{if(u.sel[s])TA.sel[s]=Object.assign(TA.sel[s],u.sel[s]);});if(u.ovl)Object.assign(TA.ovl,u.ovl);}})();
-const saveUI=()=>store.set("ui",{seg:TA.seg,sel:TA.sel,ovl:TA.ovl});
+ ovl:{ema:true,bb:true,lv:true,fc:20},inds:[],node:null,ws:{},req:0,file:null,sugT:0};
+(function restore(){const u=store.get("ui",null);if(u&&typeof u==="object"){if(["crypto","tse","cert"].includes(u.seg))TA.seg=u.seg;if(u.sel)["crypto","tse","cert"].forEach(s=>{if(u.sel[s])TA.sel[s]=Object.assign(TA.sel[s],u.sel[s]);});if(u.ovl)Object.assign(TA.ovl,u.ovl);if(Array.isArray(u.inds))TA.inds=u.inds.filter(x=>x&&INDS[x.id]).slice(0,10);}})();
+const saveUI=()=>store.set("ui",{seg:TA.seg,sel:TA.sel,ovl:TA.ovl,inds:TA.inds});
+const DRAWT=[["trend","╱","خط روند"],["ray","↗","شعاع"],["hline","―","خط افقی"],["rect","▭","مستطیل"],["fib","Fib","فیبوناچی"],["text","T","یادداشت"],["measure","↕","اندازه‌گیری"],["erase","⌫","حذف یک رسم"]];
+function indParamsHTML(id,vals){const D0=INDS[id];if(!D0)return"";return D0.p.map(([k,n,dv,mn,mx])=>`<label>${n}<input type="number" inputmode="decimal" data-ind-p="${k}" value="${vals&&vals[k]!=null?vals[k]:dv}" min="${mn}" max="${mx}" step="${dv<1?0.01:1}"></label>`).join("")||`<small class="ta-msg">بدون پارامتر</small>`;}
 const SEGS=[["cert","گواهی سپرده"],["tse","بورس تهران"],["crypto","کریپتو"]];
 const TFS={crypto:CTF.map(t=>[t,CTFL[t]]),tse:[["D","روزانه"],["W","هفتگی"],["M","ماهانه"]],cert:[["D","روزانه"],["W","هفتگی"],["M","ماهانه"]]};
 const tfMap={D:"1d",W:"1w",M:"1M"};
@@ -367,7 +426,20 @@ function css(){if(byId("ta-css"))return;const s=D.createElement("style");s.id="t
 .ta-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}.ta-map label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.ta-map select{min-height:44px;background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px}
 .ta-prev{overflow:auto;max-height:180px;font-size:12px;margin:6px 0}.ta-prev table{border-collapse:collapse}.ta-prev td,.ta-prev th{padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ta-msg{color:var(--mut);font-size:13px;line-height:1.8}.ta-msg.err{color:var(--warn,#fbbf24)}
-.ta-ws .mx-cv{height:320px}@media(min-width:768px){.ta-ws .mx-cv{height:400px}}@media(min-width:1200px){.ta-ws .mx-cv{height:460px}}
+.ta-ws .mx-cv{height:calc(320px + var(--rcp,0) * 110px)}@media(min-width:768px){.ta-ws .mx-cv{height:calc(400px + var(--rcp,0) * 110px)}}@media(min-width:1200px){.ta-ws .mx-cv{height:calc(460px + var(--rcp,0) * 110px)}}
+.ta-tools{display:flex;flex-direction:column;gap:6px}
+.ta-draw{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.ta-draw button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-m,10px);border:1px solid var(--line);background:var(--s2);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.ta-draw button span{font-weight:700;min-width:1.2em;text-align:center}.ta-draw button small{color:var(--mut);font-size:12px}
+.ta-draw button.on{border-color:var(--acc,#a5b4fc);background:var(--acc-soft,rgba(165,180,252,.15))}.ta-draw button.on small{color:var(--tx)}
+@media(max-width:600px){.ta-draw button small{display:none}}
+.ta-indbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ta-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ta-ichip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--s2);font-size:13px}
+.ta-ichip i{width:10px;height:10px;border-radius:50%;display:inline-block}.ta-ichip button{min-width:44px;min-height:40px;border:0;background:none;color:var(--mut);font:inherit;cursor:pointer;border-radius:999px}
+.ta-indp{border:1px solid var(--line);border-radius:var(--r-m,10px);padding:10px;background:var(--s2);display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.ta-indp[hidden]{display:none}
+.ta-indp label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.ta-indp select,.ta-indp input{min-height:44px;background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;padding:0 8px}
+.ta-indp input{width:92px}.ta-indpar{display:flex;flex-wrap:wrap;gap:8px}.ta-indnote{color:var(--mut);font-size:12px;flex-basis:100%}
 @media(max-width:420px){.ta-score .f{grid-template-columns:1fr 34px 64px}.ta-score .f input[type=range]{grid-column:1/-1;grid-row:2}}
 `;(D.head||D.documentElement).appendChild(s);}
 
@@ -375,6 +447,11 @@ function css(){if(byId("ta-css"))return;const s=D.createElement("style");s.id="t
 function makeWS(id){const el=D.createElement("div");el.className="ta-ws";el.id="taWs_"+id;
  el.innerHTML=`<div class="ta-head"><b class="ta-name">—</b><span class="bdg ta-src"></span><span class="ta-chip ta-trend"></span><small class="ta-note"></small></div>
  <div class="ta-ovl" role="group" aria-label="لایه‌های نمودار"><button type="button" data-ovl="ema">EMA ۲۱/۵۰/۲۰۰</button><button type="button" data-ovl="bb">بولینگر</button><button type="button" data-ovl="lv">حمایت/مقاومت</button><button type="button" data-ovl="fc5">پیش‌بینی ۵ کندل</button><button type="button" data-ovl="fc20">پیش‌بینی ۲۰ کندل</button></div>
+ <div class="ta-tools" role="group" aria-label="ابزار تحلیل">
+  <div class="ta-draw" role="toolbar" aria-label="ابزار رسم روی نمودار">${DRAWT.map(([m,ic,t])=>`<button type="button" data-draw="${m}" title="${t}" aria-label="${t}" aria-pressed="false"><span aria-hidden="true">${ic}</span><small>${t}</small></button>`).join("")}<button type="button" data-draw-clear title="پاک کردن همه رسم‌های این نماد" aria-label="پاک کردن همه رسم‌ها"><span aria-hidden="true">🗑</span><small>پاک کردن همه</small></button></div>
+  <div class="ta-indbar"><button type="button" class="ta-btn" data-ind-open aria-expanded="false">+ اندیکاتور</button><div class="ta-chips" aria-live="polite"></div></div>
+  <div class="ta-indp" hidden><label>اندیکاتور<select data-ind-sel><optgroup label="روی نمودار قیمت">${Object.entries(INDS).filter(([,d])=>d.ov).map(([k,d])=>`<option value="${k}">${d.n} — ${d.t}</option>`).join("")}</optgroup><optgroup label="پنل زیر نمودار">${Object.entries(INDS).filter(([,d])=>!d.ov).map(([k,d])=>`<option value="${k}">${d.n} — ${d.t}</option>`).join("")}</optgroup></select></label><div class="ta-indpar">${indParamsHTML("ema")}</div><button type="button" class="ta-btn pri" data-ind-add>افزودن</button><button type="button" class="ta-btn" data-ind-close>بستن</button><small class="ta-indnote">هر تعداد میانگین با هر دوره را می‌توانی اضافه کنی؛ اندیکاتورها برای همه نمادها حفظ می‌شوند. رسم‌ها برای هر نماد جدا ذخیره می‌شوند. روی موبایل: ابزار را بزن، بعد روی نمودار بکش یا دو نقطه را لمس کن.</small></div>
+ </div>
  <div class="ta-chart"></div><p class="ta-msg ta-cmsg" hidden></p>
  <div class="ta-cols">
   <section class="ta-box ta-state ta-wide"><h4>وضعیت نمودار</h4><p class="ta-sum">—</p></section>
@@ -402,8 +479,9 @@ function makeWS(id){const el=D.createElement("div");el.className="ta-ws";el.id="
   chartOpts(){const a=this.a,o=TA.ovl,d=this.data,m=this.meta;const L=[];if(o.ema){L.push({d:a.e21,c:"#3b82f6",name:"EMA21"});if(a.n>=50)L.push({d:a.e50,c:"#f59e0b",name:"EMA50"});if(a.e200)L.push({d:a.e200,c:"#a855f7",name:"EMA200"});}
    const fc=o.fc===5?a.fc.b5:o.fc===20?a.fc.b20:null;const dated=this.k.some(c=>isFinite(c.t));
    const lbl=dated?(m.market==="کریپتو"?null:(i,kind)=>{const t=this.k[i]&&this.k[i].t;return jLabel(t,kind==="full"?"full":m.tf==="M"?"mo":"dm");}):(i)=>FA("#"+(i+1));
-   return {candles:this.k,line:!!d.closeOnly,noVol:!a.hasVol,tf:m.chartTf||"1d",lines:L.length?L:[{d:null}],bb:o.bb?a.bb:null,levels:o.lv?{sup:a.lv.sup.slice(0,4),res:a.lv.res.slice(0,4),atr:a.lv.atr}:{sup:[],res:[]},lvAll:true,
-    band:fc,bandLabel:fc?`پیش‌بینی ${FA(o.fc)} کندل`:"",padRight:fc?o.fc+4:3,lbl:lbl||undefined,loading:false,err:"",
+   const U=userLayers(this.k,TA.inds);this.uNotes=U.notes;L.push(...U.lines);const pr=Math.max(fc?o.fc+4:3,U.pad||0);
+   return {candles:this.k,line:!!d.closeOnly,noVol:!a.hasVol,tf:m.chartTf||"1d",lines:L.length?L:[{d:null}],bb:o.bb?a.bb:null,bbName:o.bb?"BB۲۰":"",dots:U.dots,panes:U.panes,cloud:U.cloud,levels:o.lv?{sup:a.lv.sup.slice(0,4),res:a.lv.res.slice(0,4),atr:a.lv.atr}:{sup:[],res:[]},lvAll:true,
+    band:fc,bandLabel:fc?`پیش‌بینی ${FA(o.fc)} کندل`:"",padRight:pr,lbl:lbl||undefined,loading:false,err:"",
     title:`<small class="mut">${ESC(m.tfLabel||"")}${d.closeOnly?" · نمودار خطی (فقط قیمت پایانی)":""}</small>`,
     legend:`${o.ema?`<span><i style="background:#3b82f6"></i>EMA21</span><span><i style="background:#f59e0b"></i>EMA50</span>${a.e200?`<span><i style="background:#a855f7"></i>EMA200</span>`:""}`:""}${o.bb?`<span><i style="background:var(--acc)"></i>بولینگر ۲۰،۲</span>`:""}${o.lv?`<span><i style="background:var(--up)"></i>حمایت</span><span><i style="background:var(--dn)"></i>مقاومت</span>`:""}${fc?`<span><i style="background:var(--warn)"></i>باند پیش‌بینی (خط‌چین)</span>`:""}`};},
   paint(newData){const a=this.a,m=this.meta||{},d=this.data;
@@ -411,7 +489,8 @@ function makeWS(id){const el=D.createElement("div");el.className="ta-ws";el.id="
    if(!a){this.paintSaved();return;}
    q(".ta-name").textContent=m.name||"—";const src=q(".ta-src");src.textContent=(d.baked?"ذخیره‌شده":"زنده")+" · "+(d.src||"");src.className="bdg ta-src "+(d.baked?"baked":"live");
    const tr=q(".ta-trend");tr.textContent=a.trendTxt;tr.className="ta-chip ta-trend "+(a.trend>0?"up":a.trend<0?"dn":"");q(".ta-note").innerHTML=d.note||"";
-   if(this.chart){const o=this.chartOpts();this.chart.set(o,!newData);}
+   if(this.chart){const o=this.chartOpts();if(newData){const me=this;Object.assign(o,{drawings:this.loadDrawings(),onDraw:l=>me.saveDrawings(l),onMode:md=>me.paintTools(md),askText:(t,d0)=>{const pr=W.prompt;return typeof pr==="function"?pr.call(W,t,d0):null;}});}this.chart.set(o,!newData);}
+   this.paintTools();
    q(".ta-sum").textContent=summary(a,m.unit);
    /* indicators */
    const chip=(s,t)=>`<span class="ta-chip ${s>0?"up":s<0?"dn":""}">${t}</span>`;const rows=[];const row=(n,v,s,t)=>rows.push(`<div class="r"><b>${n}</b><span>${v}</span>${chip(s,t)}</div>`);
@@ -441,6 +520,11 @@ function makeWS(id){const el=D.createElement("div");el.className="ta-ws";el.id="
     +(a.dv.length?a.dv.map(d=>`<div class="kv"><span>${chip(d.s,d.s>0?"مثبت":"منفی")} ${d.n}</span><small>${FA(d.ago)} کندل پیش</small></div>`).join(""):`<p class="ta-msg">واگرایی معتبری در ۸۰ کندل اخیر پیدا نشد.</p>`);
    q(".ta-ss").textContent=FA(a.sysScore);const aiB=q("[data-ta-ai]");if(aiB)aiB.dataset.ask=aiPrompt(a,this.metaAI());
    if(newData)this.loadScore();this.calcScore();this.paintSaved();},
+  drawKey(){const m=this.meta||{},k=m.key||"";return /^(crypto|tse|cert):/.test(k)?k.split(":").slice(0,2).join(":"):k;},
+  loadDrawings(){const all=store.get("draw",{})||{};return (all[this.drawKey()]||[]).filter(d=>d&&d.type&&d.a);},
+  saveDrawings(list){const k=this.drawKey();if(!k)return;const all=store.get("draw",{})||{};if(list&&list.length)all[k]=list.slice(-100);else delete all[k];store.set("draw",all);},
+  paintTools(mode){const m=mode!==undefined?mode:(this.chart&&this.chart.state.drawMode)||null;this.el.querySelectorAll("[data-draw]").forEach(b=>{const on=b.dataset.draw===m;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
+   const ch=q(".ta-chips");if(ch)ch.innerHTML=TA.inds.map((x,j)=>`<span class="ta-ichip"><i style="background:${x.c||PAL[j%PAL.length]}"></i>${ESC(indLabel(x))}<button type="button" data-ind-del="${ESC(x.uid)}" aria-label="حذف ${ESC(indLabel(x))}" title="حذف">✕</button></span>`).join("")+(this.uNotes&&this.uNotes.length?`<small class="ta-msg">${ESC(this.uNotes.join("؛ "))}</small>`:"");},
   metaAI(){const m=this.meta||{};return {name:m.name,market:m.market,tfLabel:m.tfLabel,unit:m.unit,userScore:this.userScore};},
   key(){const m=this.meta||{};return m.key||"";},
   loadScore(){const all=store.get("analyses",{})||{},L=all[this.key()]||[];const p=L[L.length-1];
@@ -491,7 +575,7 @@ function sugItems(q){q=normFa(toEn(q)).toUpperCase();const seg=TA.seg;
  if(seg==="crypto"){let l=CPAIRS;try{if(W.RCrypto&&W.RCrypto.tickerCache&&W.RCrypto.tickerCache.list.length)l=[...new Set([...CPAIRS,...W.RCrypto.tickerCache.list.filter(x=>!W.RCrypto.excluded||!W.RCrypto.excluded(x.base)).sort((a,b)=>b.qv-a.qv).slice(0,300).map(x=>x.sym)])];}catch(e){}
   return l.filter(s=>!q||s.startsWith(q)||s.replace("USDT","").includes(q)).slice(0,12).map(s=>({v:s,t:s.replace("USDT","")+"/USDT",n:""}));}
  if(seg==="tse")return tseBaked().filter(x=>!q||normFa(x.sym).toUpperCase().includes(q)||normFa(x.name).toUpperCase().includes(q)).slice(0,12).map(x=>({v:JSON.stringify(x.kind==="idx"?{kind:"idx",key:x.key,sym:x.sym,name:x.name}:{kind:"stock",sym:x.sym,name:x.name,ins:x.ins}),t:x.sym,n:x.name}));
- return certList().filter(c=>!q||normFa(c.n).includes(q)||c.s.toUpperCase().includes(q)||c.k.toUpperCase().includes(q)).map(c=>({v:c.k,t:c.n,n:(CERT_SLUG[c.k]?"تاریخچه روزانه":"فقط قیمت فعلی")+" · "+NF(c.pc,0)+" ت"}));}
+ return certList().filter(c=>!q||normFa(c.n).includes(q)||c.s.toUpperCase().includes(q)||c.k.toUpperCase().includes(q)).map(c=>({v:c.k,t:c.n,n:"تاریخچه روزانه · "+NF(c.pc,0)+" ت"}));}
 function showSug(q){const box=TA.node&&TA.node.querySelector("#taSug");if(!box)return;const it=sugItems(q);
  const html=it.map(x=>`<button type="button" role="option" data-ta-pick="${ESC(x.v)}"><b>${ESC(x.t)}</b><small>${ESC(x.n||"")}</small></button>`).join("");
  box.innerHTML=(html||`<div class="hd">موردی در فهرست آماده نیست${TA.seg==="tse"?"؛ جستجوی زنده TSETMC…":""}</div>`)+(TA.seg==="tse"&&q.trim()?`<div class="hd ta-live">جستجوی زنده TSETMC…</div>`:"");box.classList.add("on");
@@ -559,6 +643,16 @@ function build(){const app=D.createElement("div");app.className="ta-app";app.id=
   if(t.closest("#taGo")){const v=app.querySelector("#taQ").value.trim();if(v)pick(v);return;}
   if(t.closest("#taRe")){loadMarket();return;}
   if((b=t.closest("[data-ovl]"))){const k=b.dataset.ovl;if(k==="fc5")TA.ovl.fc=TA.ovl.fc===5?0:5;else if(k==="fc20")TA.ovl.fc=TA.ovl.fc===20?0:20;else TA.ovl[k]=!TA.ovl[k];saveUI();Object.values(TA.ws).forEach(w=>{if(w&&w.a){w.paint(false);if(/^fc/.test(k)&&w.chart)w.chart.reset();}});return;}
+  const wsOf=n=>Object.values(TA.ws).find(w=>w&&w.el.contains(n));
+  if((b=t.closest("[data-draw]"))){const w0=wsOf(b);if(w0&&w0.chart){if(!w0.a){toast("اول نمودار را بارگذاری کن");return;}const m=b.dataset.draw,cur=w0.chart.state.drawMode;w0.chart.mode(cur===m?null:m);if(cur!==m)toast(m==="erase"?"روی رسمی که می‌خواهی حذف شود بزن":m==="hline"||m==="text"?"روی نمودار بزن":"روی نمودار بکش یا دو نقطه را لمس کن (Esc = لغو)");}return;}
+  if((b=t.closest("[data-draw-clear]"))){const w0=wsOf(b);if(w0&&w0.chart){const n0=(w0.chart.state.drawings||[]).length;w0.chart.clearDrawings();w0.chart.mode(null);toast(n0?`${FA(n0)} رسم پاک شد`:"رسمی برای پاک کردن نیست");}return;}
+  if((b=t.closest("[data-ind-open]"))){const w0=wsOf(b);const pn=w0&&w0.el.querySelector(".ta-indp");if(pn){pn.hidden=!pn.hidden;b.setAttribute("aria-expanded",String(!pn.hidden));}return;}
+  if((b=t.closest("[data-ind-close]"))){const pn=b.closest(".ta-indp");if(pn)pn.hidden=true;return;}
+  if((b=t.closest("[data-ind-add]"))){const pn=b.closest(".ta-indp"),id=pn.querySelector("[data-ind-sel]").value,D0=INDS[id];if(!D0)return;const p={};
+   for(const [k,n,dv,mn,mx] of D0.p){const inp=pn.querySelector(`[data-ind-p="${k}"]`);let v=num(inp?inp.value:dv);if(!isFinite(v))v=dv;v=Math.max(mn,Math.min(mx,v));if(dv>=1)v=Math.round(v);p[k]=v;}
+   if(TA.inds.length>=10){toast("حداکثر ۱۰ اندیکاتور");return;}const used=new Set(TA.inds.map(x=>x.c));const c=PAL.find(x=>!used.has(x))||PAL[TA.inds.length%PAL.length];
+   TA.inds.push({uid:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),id,p,c});saveUI();Object.values(TA.ws).forEach(w=>{if(w&&w.a)w.paint(false);else if(w)w.paintTools();});toast(indLabel(TA.inds[TA.inds.length-1])+" اضافه شد");return;}
+  if((b=t.closest("[data-ind-del]"))){const u=b.dataset.indDel;TA.inds=TA.inds.filter(x=>x.uid!==u);saveUI();Object.values(TA.ws).forEach(w=>{if(w&&w.a)w.paint(false);else if(w)w.paintTools();});return;}
   if((b=t.closest("[data-ta-save]"))){TA.ws[b.dataset.taSave].save();return;}
   if((b=t.closest("[data-ta-sugg]"))){TA.ws[b.dataset.taSugg].suggest();return;}
   if((b=t.closest("[data-ta-del]"))){const [k,i]=b.dataset.taDel.split("|");const all=store.get("analyses",{})||{};if(all[k]){all[k].splice(+i,1);if(!all[k].length)delete all[k];store.set("analyses",all);}Object.values(TA.ws).forEach(w=>w&&w.paintSaved());return;}
@@ -571,6 +665,7 @@ function build(){const app=D.createElement("div");app.className="ta-app";app.id=
   if(t.id==="taSheet"&&TA.file){TA.file.sheet=t.value;fileMapUI();drawFile();return;}
   if(t.dataset&&t.dataset.taMap&&TA.file){TA.file.map[t.dataset.taMap]=t.value===""?null:+t.value;drawFile();return;}
   if(t.id==="taFTf"){drawFile();return;}
+  if(t.dataset&&t.dataset.indSel!==undefined){const pn=t.closest(".ta-indp");if(pn)pn.querySelector(".ta-indpar").innerHTML=indParamsHTML(t.value);return;}
   if(t.dataset&&t.dataset.w){const ws=Object.values(TA.ws).find(w=>w&&w.el.contains(t));if(ws)ws.calcScore();}}));
  app.addEventListener("focusin",safe(e=>{if(e.target.id==="taQ")showSug(e.target.value===curLabel()||e.target.value===TA.sel[TA.seg].sym?"":e.target.value);}));
  app.addEventListener("keydown",safe(e=>{const t=e.target;if(t.id==="taQ"){if(e.key==="Enter"){e.preventDefault();const f=app.querySelector("#taSug.on [data-ta-pick]");const v=t.value.trim();if(TA.seg!=="crypto"&&f&&v)pick(f.dataset.taPick);else if(v)pick(v);}
@@ -589,6 +684,6 @@ const run=safe((tab,el)=>{if(tab==="ta")mount(el);else if(tab==="boot"&&tabNow()
 setInterval(safe(()=>{if(tabNow()==="ta"&&TA.seg==="crypto"&&TA.ws.main&&TA.ws.main.a&&!TA.ws.main.aiBusy&&D.visibilityState!=="hidden"){const ae=D.activeElement;if(ae&&TA.node&&TA.node.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.nodeName))return;
  const s=TA.sel.crypto,ws=TA.ws.main,id=TA.req;loadCrypto(s.sym,s.tf).then(r=>{if(id!==TA.req||TA.seg!=="crypto")return;const k=r.k||r.candles;if(!k||k.length<2)return;ws.data={...ws.data,candles:k,src:r.src};ws.k=k.filter(c=>isFinite(c.c));ws.a=analyze(ws.k,{});ws.paint(false);}).catch(()=>{});}}),60000);
 
-W.RTA={version:1,ind,analyze,summary,patterns,divergences,levels:levelsOf,aggregate,fromCloses,fixScale,parseDate,j2g,g2j,num,parseCSV,detectCols,buildCandles,sampleCSV,loadXLSX,aiPayload,aiPrompt,
+W.RTA={version:2,INDS,userLayers,ind,analyze,summary,patterns,divergences,levels:levelsOf,aggregate,fromCloses,fixScale,parseDate,j2g,g2j,num,parseCSV,detectCols,buildCandles,sampleCSV,loadXLSX,aiPayload,aiPrompt,
  tseHistory,certHistory,loadCrypto,state:TA,mount,load:loadMarket,pick,drawFile,readFile,CERT_SLUG};
 })();

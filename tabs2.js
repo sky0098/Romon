@@ -292,59 +292,63 @@ softUpdate=function(){ticker();const t=S.tab;if(t==="trade"){if($("#scanAt"))$("
  if(["dash","hold","macro","tse","ime","risk"].includes(t)){const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.nodeName)&&$("#view").contains(ae))return;patchView();}};
 
 /* ===== v4: IME deposit certificates tab ===== */
-const BCERT={asOf:"۱۷ آذر ۱۴۰۵، ۱۵:۲۸",value:"۱٫۳ همت",realIn:"+۳۰۴ میلیارد تومان",list:[
- {k:"gold",s:"GoldBar",n:"شمش طلا",u:"۰٫۱ گرم",pc:3415000,up:34150000,ul:"هر گرم",ch:-1.01,c30:2.28,val:"۹۹۲ میلیارد",inv:332176800,invCh:113437,grp:"m"},
- {k:"silver",s:"SilverBar",n:"شمش نقره",u:"۱ گرم",pc:428399,up:428399,ul:"هر گرم",ch:-1.75,c30:-4.35,val:"۱۶۵ میلیارد",inv:158425514,invCh:92664,grp:"m"},
- {k:"coin",s:"GoldCoin",n:"سکه طلا",u:"۱ سکه (قیمت جدید ÷۱۰۰۰)",pc:259400,up:259400,ul:"هر گواهی",ch:-0.76,c30:null,val:"۳۹٫۷ میلیارد",inv:481398000,invCh:-236000,grp:"m"},
- {k:"copper",s:"CopperCthd",n:"مس کاتد",u:"۱ کیلوگرم",pc:2949868,up:2949868,ul:"هر کیلو",ch:-3.2,c30:-4.79,val:"۴۴٫۵ میلیارد",inv:5981438,invCh:-134,grp:"b"},
- {k:"bitumen",s:"Bitumen",n:"قیر",u:"۱ کیلوگرم",pc:101799,up:101799,ul:"هر کیلو",ch:-4.62,c30:-14.76,val:"۹٫۳ میلیارد",inv:11000000,invCh:0,grp:"i"},
- {k:"rebar",s:"SteelRebar",n:"میلگرد",u:"۱ کیلوگرم",pc:103300,up:103300,ul:"هر کیلو",ch:1.59,c30:3.3,val:"۲٫۷ میلیارد",inv:29588513,invCh:0,grp:"i"},
- {k:"pista",s:"PistaCL",n:"پسته",u:"۱ کیلوگرم",pc:3148999,up:3148999,ul:"هر کیلو",ch:-0.4,c30:-0.51,val:"۱٫۵ میلیارد",inv:136405,invCh:0,grp:"a"},
- {k:"zinc",s:"ZincIngot",n:"شمش روی",u:"۱ کیلوگرم",pc:734579,up:734579,ul:"هر کیلو",ch:-1.2,c30:-3.56,val:"۷٫۴ میلیارد",inv:2300417,invCh:0,grp:"b"},
- {k:"pellet",s:"IronOrePlt",n:"گندله سنگ آهن",u:"۱ کیلوگرم",pc:21010,up:21010,ul:"هر کیلو",ch:-1.41,c30:7.18,val:"۲۹۷ میلیون",inv:451137585,invCh:0,grp:"i"},
- {k:"cuco",s:"CopperCo",n:"کنسانتره مس",u:"—",pc:605000,up:605000,ul:"هر گواهی",ch:0.74,c30:0,val:"۴۰۹ میلیون",inv:10000000,invCh:0,grp:"b"},
- {k:"lead",s:"LeadIngot",n:"شمش سرب",u:"۱ کیلوگرم",pc:431000,up:431000,ul:"هر کیلو",ch:-1.83,c30:-7.31,val:"۳۶۹ میلیون",inv:625834,invCh:0,grp:"b"},
- {k:"mox",s:"MOX",n:"اکسید مولیبدن",u:"—",pc:11920000,up:11920000,ul:"هر گواهی",ch:-0.05,c30:0,val:"۹۲۹ میلیون",inv:150000,invCh:0,grp:"b"}]};
+const BCERT={asOf:"۱۷ آذر ۱۴۰۵، ۱۷:۵۹",asOfKind:"پایانی",src:"ره‌آورد ۳۶۵",value:"۲ هزار میلیارد تومان",realIn:null,list:[
+ {k:"gold",id:"27501",s:"GoldBar",n:"شمش طلا",u:"۰٫۱ گرم",pc:3414770,up:34147700,ul:"هر گرم",kind:"close",last:3350000,ch:-1.02,c30:2.74,val:"۱٫۵۱ هزار میلیارد",inv:332176800,invCh:113437,grp:"m"},
+ {k:"silver",id:"35945",s:"SilverBar",n:"شمش نقره",u:"۱ گرم",pc:430297,up:430297,ul:"هر گرم",kind:"close",last:427501,ch:-1.31,c30:-3.54,val:"۲۰۶ میلیارد",inv:158425514,invCh:92664,grp:"m"},
+ {k:"coin",id:"32300",s:"GoldCoin",n:"سکه طلا",u:"۱/۱۰۰۰ سکه (از ۱۴ آذر ÷۱۰۰۰)",pc:258812,up:258812,ul:"هر گواهی",kind:"close",last:258000,ch:-0.99,c30:1.79,val:"۸۰٫۶ میلیارد",inv:481398000,invCh:-236000,grp:"m"},
+ {k:"copper",id:"44055",s:"CopperCthd",n:"مس کاتد",u:"۱ کیلوگرم",pc:2938043,up:2938043,ul:"هر کیلو",kind:"close",last:2888000,ch:-3.59,c30:-7.39,val:"۷۵٫۵ میلیارد",inv:5981438,invCh:-134,grp:"b"},
+ {k:"bitumen",id:"44056",s:"Bitumen",n:"قیر",u:"۱ کیلوگرم",pc:101991,up:101991,ul:"هر کیلو",kind:"close",last:101220,ch:-4.44,c30:-21.77,val:"۱۳٫۷ میلیارد",inv:11000000,invCh:0,grp:"i"},
+ {k:"rebar",id:"44059",s:"SteelRebar",n:"میلگرد",u:"۱ کیلوگرم",pc:103039,up:103039,ul:"هر کیلو",kind:"close",last:103379,ch:1.34,c30:2.64,val:"۳٫۵ میلیارد",inv:29588513,invCh:0,grp:"i"},
+ {k:"pista",id:"50956",s:"PistaCL",n:"پسته",u:"۱ کیلوگرم",pc:3139498,up:3139498,ul:"هر کیلو",kind:"close",last:3131002,ch:-0.7,c30:-3.17,val:"۲٫۴ میلیارد",inv:136405,invCh:0,grp:"a"},
+ {k:"zinc",id:"44060",s:"ZincIngot",n:"شمش روی",u:"۱ کیلوگرم",pc:736080,up:736080,ul:"هر کیلو",kind:"close",last:734578,ch:-1.0,c30:-5.58,val:"۸٫۷ میلیارد",inv:2300417,invCh:0,grp:"b"},
+ {k:"pellet",id:"44058",s:"IronOrePlt",n:"گندله سنگ آهن",u:"۱ کیلوگرم",pc:21183,up:21183,ul:"هر کیلو",kind:"close",last:21299,ch:-0.59,c30:1.35,val:"۸۲۳ میلیون",inv:451137585,invCh:0,grp:"i"},
+ {k:"cuco",id:"53798",s:"CopperCo",n:"کنسانتره مس",u:"۱ کیلوگرم",pc:603001,up:603001,ul:"هر کیلو",kind:"close",last:607000,ch:0.4,c30:null,val:"۷۴۲ میلیون",inv:10000000,invCh:0,grp:"b"},
+ {k:"lead",id:"49920",s:"LeadIngot",n:"شمش سرب",u:"۱ کیلوگرم",pc:432336,up:432336,ul:"هر کیلو",kind:"close",last:432100,ch:-1.52,c30:-7.5,val:"۴۷۰ میلیون",inv:625834,invCh:0,grp:"b"},
+ {k:"mox",id:"53797",s:"MOX",n:"اکسید مولیبدن",u:"۱ کیلوگرم",pc:11915861,up:11915861,ul:"هر کیلو",kind:"close",last:11926000,ch:-0.09,c30:null,val:"۱٫۲ میلیارد",inv:150000,invCh:0,grp:"b"},
+ {k:"saffron",id:"53304",s:"زعف0610پ08",n:"زعفران نگین",u:"۱ گرم",pc:280127,up:280127,ul:"هر گرم",kind:"close",last:280000,ch:-0.19,c30:null,val:"۹۴٫۴ میلیارد",inv:null,invCh:null,grp:"a"},
+ {k:"kmc",id:"44057",s:"KMCT9",n:"وانت KMC تی۹",u:"۱/۱۰۰۰۰ دستگاه",pc:1157588,up:1157588,ul:"هر گواهی",kind:"close",last:1157588,ch:-1.0,c30:-20.19,val:"۵۶۳ میلیون",inv:null,invCh:null,grp:"i"}]};
 window.BCERT=window.BCERT||BCERT;
 const CL={};let certLog=[];
 function tehNow4(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tehran",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());const g=t=>(p.find(x=>x.type===t)||{}).value;return {wd:g("weekday"),m:(+g("hour"))*60+(+g("minute"))};}
-function certOpen(grp){const t=tehNow4();if(t.wd==="Thu"||t.wd==="Fri")return false;return grp==="a"?t.m>=525&&t.m<900:t.m>=720&&t.m<1080;}
-async function pollCert(){try{await chain("certs",[
- ["TGJU",async()=>{const d=await getJ("https://call4.tgju.org/ajax.json");const c=d.current,n=x=>+(String(x||"").replace(/,/g,""));let ok=0;
-  [["gold","ime_certificate_gold_bars",10],["silver","ime_certificate_silver_bars",1],["coin","ime_certificate_coin",1]].forEach(([k,key,mul])=>{const r=c[key];if(!r)return;const pc=n(r.p)/10;if(!pc)return;ok++;
-   const prev=CL[k];CL[k]={pc,up:k==="gold"?pc*10:pc,ch:(r.dt==="low"?-1:1)*n(r.dp),hi:n(r.h)/10,lo:n(r.l)/10,t:r.t,at:Date.now()};
-   (CL[k].ticks=(prev&&prev.ticks)||[]).push(pc);if(CL[k].ticks.length>240)CL[k].ticks.shift();});if(!ok)return false;}],
- ["TGJU-2",async()=>{const d=await getJ("https://call3.tgju.org/ajax.json");if(!d.current.ime_certificate_gold_bars)return false;const r=d.current.ime_certificate_gold_bars;CL.gold={pc:+r.p.replace(/,/g,"")/10,up:+r.p.replace(/,/g,""),ch:(r.dt==="low"?-1:1)*(+r.dp),at:Date.now(),ticks:(CL.gold||{}).ticks||[]};}]]);}catch(e){}
- S.last.cert=Date.now();}
+/* IME certificate session (hobabcheck/IME): Sat–Wed 12:00–18:00, Thu 12:00–15:00 Tehran, Friday closed; same hours for every group */
+function certOpen(grp){if(window.RCertPx)return RCertPx.session().open;const t=tehNow4();if(t.wd==="Fri")return false;return t.m>=720&&t.m<(t.wd==="Thu"?900:1080);}
+/* live certificate prices: rahavard365 last-trade (via cert_px.js relays) → hobabcheck bulk → TGJU (gold/silver/coin, approximate).
+   CL[k] = {pc: toman per certificate, up: toman per BCERT unit (ul), kind "last"|"close", kindFa, at (trade time ms), src, ch, hi, lo, ticks} */
+function certUnitMul(k){return k==="gold"?10:1;}
+async function pollCert(force){const P=window.RCertPx;if(!P){S.last.cert=Date.now();return;}
+ try{const px=await P.poll(force);Object.keys(px||{}).forEach(k=>{const p=px[k];if(!p||!(p.price>0))return;const prev=CL[k],mul=certUnitMul(k);
+   CL[k]={pc:p.price,up:p.price*mul,ch:p.ch,hi:p.hi,lo:p.lo,kind:p.kind,kindFa:p.kindFa,at:p.at,src:p.src,approx:!!p.approx,fallback:!!p.fallback,close:p.close,last:p.last,fetched:p.fetched||Date.now(),ticks:(prev&&prev.ticks)||[]};
+   if(p.kind==="last"&&(!prev||prev.pc!==p.price||!CL[k].ticks.length)){CL[k].ticks.push(p.price);if(CL[k].ticks.length>240)CL[k].ticks.shift();}});
+  S.last.cert=Date.now();}catch(e){}}
+function certTime(at){if(!at||!isFinite(at))return"";try{return new Date(at).toLocaleString(S.en?"en-GB":"fa-IR",{timeZone:"Asia/Tehran",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});}catch(e){return"";}}
+function certKindLbl(c){const L=CL[c.k];if(L)return `${L.kindFa}${L.at?" · "+certTime(L.at):""}${L.src?" · "+L.src:""}`;return `${c.kind==="last"?"آخرین معامله":"پایانی"} · ${BCERT.asOf} · ثبت‌شده`;}
 function certAna(c){const L=CL[c.k],price=L?L.up:c.up,pc=L?L.pc:c.pc,ch=L?L.ch:c.ch;let intr=null,bb=null,why=[],sc=0;
- const xag=S.xag;
- if(c.k==="gold"&&S.xau)intr=S.xau/31.1035*0.995*usdT();
- if(c.k==="silver"&&xag)intr=xag/31.1035*0.999*usdT();
- if(c.k==="coin"&&coinIn())intr=coinIn()/1000;
- if(intr){bb=(price-intr)/intr*100;const base=c.k==="coin"?bub(BAKED.fx.emami/1000,intr):(bub(BAKED.fx.g18,g18In())||0);const rel=bb-base;sc+=-rel/1.5;why.push(`حباب ${pct(bb)} نسبت به انس × تتر؛ ${c.k==="coin"?"سکه بازار":"طلای ۱۸ بازار"} ${pct(base)}، پس نسبت به بازار آزاد ${rel<-1?"ارزان‌تر":rel>1?"گران‌تر":"هم‌تراز"} (${pct(rel)})`);
-  }
+ /* intrinsic value & bubble come from m_cert2.js (hobabcheck-style references) so both views agree */
+ const R2=window.CERT2&&window.CERT2.byKey?window.CERT2.byKey(c.k):null;
+ if(R2&&R2.I){const per=c.k==="coin"?1000:1;intr=R2.I/per;bb=R2.bi;const lbl=R2.Ilabel||"مرجع";sc+=-bb/4;why.push(`حباب ذاتی ${pct(bb)} نسبت به ${lbl}`);
+  if(["gold","coin"].includes(c.k)&&S.xau){const base=c.k==="coin"?bub(BAKED.fx.emami/1000,intr):(bub(BAKED.fx.g18,g18In())||0);if(base!=null&&isFinite(base)){const rel=bb-base;sc+=-rel/3;why.push(`${c.k==="coin"?"سکه بازار":"طلای ۱۸ بازار"} ${pct(base)}؛ گواهی ${rel<-1?"ارزان‌تر":rel>1?"گران‌تر":"هم‌تراز"} (${pct(rel)})`);}}}
  if(c.c30!=null){if(c.c30<-6){sc+=0.6;why.push(`افت ${pct(c.c30)} در ۳۰ روز؛ نزدیک کف کوتاه‌مدت`);}else if(c.c30>8){sc-=0.5;why.push(`رشد ${pct(c.c30)} در ۳۰ روز؛ خطر اصلاح`);}}
- if(c.invCh){const r=c.invCh/c.inv*100;if(r>0.5){sc-=0.4;why.push(`موجودی انبار ${pct(r)} زیاد شد (فشار عرضه)`);}else if(r<-0.1){sc+=0.3;why.push(`موجودی انبار کم شد (خروج کالا/تقاضا)`);}}
+ if(c.invCh&&c.inv){const r=c.invCh/c.inv*100;if(r>0.5){sc-=0.4;why.push(`موجودی انبار ${pct(r)} زیاد شد (فشار عرضه)`);}else if(r<-0.1){sc+=0.3;why.push(`موجودی انبار کم شد (خروج کالا/تقاضا)`);}}
  if(ch<-3){sc+=0.3;why.push(`افت روزانه ${pct(ch)}؛ احتمال برگشت کوتاه`);}
  if(["gold","silver","coin"].includes(c.k)&&TPC.gold){const h=TPC.gold.h;const z=h[1].z||0;sc+=z*0.6;why.push(`روند انس در افق ۱ هفته: ${h[1].out==="up"?"صعودی":h[1].out==="dn"?"نزولی":"خنثی"}`);}
- if(c.grp==="i"&&ch<-3&&c.c30<-15){why.push("روند نزولی قوی؛ تا تثبیت قیمت وارد نشو");sc-=0.4;}
+ if(c.grp==="i"&&ch<-3&&c.c30!=null&&c.c30<-15){why.push("روند نزولی قوی؛ تا تثبیت قیمت وارد نشو");sc-=0.4;}
  const sig=sc>=1?"خرید":sc>=0.35?"خرید پله‌ای":sc<=-1?"فروش":sc<=-0.35?"کاهش سهم":"نگهداری/صبر";
  const vol=c.grp==="m"?0.012:0.025;const entry=[pc*(1-vol),pc*(1-vol/3)],stop=pc*(1-vol*2.5),tg=pc*(1+vol*(sc>0?3:1.5));
  return {pc,price,ch,intr,bb,sc,sig,why,entry,stop,tg,live:!!L,open:certOpen(c.grp)};}
 function certHz(c,a){if(!TPC.gold||!["gold","silver","coin"].includes(c.k))return `<small class="mut">افق‌های بلندمدت فقط برای طلا، نقره و سکه (بر پایه انس) محاسبه می‌شود.</small>`;
  const g=TPC.gold.h,r=a.pc/(S.xau||g[0].tg);return hzTable(g.map(x=>x.na?x:{...x,lo:x.lo*r,hi:x.hi*r,tg:x.tg*r}),0);}
 R.cert=()=>{if(!TPC.gold)tpLoad();const A=BCERT.list.map(c=>({c,a:certAna(c)}));const best=[...A].sort((x,y)=>y.a.sc-x.a.sc)[0];const sigC=s=>/خرید/.test(s)?"up":/فروش|کاهش/.test(s)?"dn":"";
- const open=certOpen("m"),openA=certOpen("a");
+ const open=certOpen("m");
  return card("★ پیشنهاد برتر گواهی",`<div class="tph"><b class="big">${best.c.n} · ${best.a.sig}</b></div><p class="tpw">${best.a.why.slice(0,3).join("؛ ")}.</p>
   <div class="kv"><span>قیمت هر گواهی</span><b>${nf(best.a.pc,0)} ت</b></div><div class="kv"><span>محدوده ورود</span><b>${nf(best.a.entry[0],0)} تا ${nf(best.a.entry[1],0)}</b></div><div class="kv"><span>حد ضرر / هدف</span><b><span class="dn">${nf(best.a.stop,0)}</span> / <span class="up">${nf(best.a.tg,0)}</span></b></div>${certHz(best.c,best.a)}
   <small class="mut">مدل آماری؛ توصیه سرمایه‌گذاری نیست.</small>${askBtn("گواهی سپرده "+best.c.n+" در بورس کالا را تحلیل کن: حباب، روند، ورود و حد ضرر","تحلیل عمیق‌تر")}`,"tp")+
- card("وضعیت بازار گواهی‌ها",`<div class="kv"><span>فلزات (۱۲:۰۰ تا ۱۸:۰۰)</span><b class="${open?"up":""}">${open?"باز · سیگنال زنده":"بسته"}</b></div><div class="kv"><span>کشاورزی (۸:۴۵ تا ۱۵:۰۰)</span><b class="${openA?"up":""}">${openA?"باز":"بسته"}</b></div><div class="kv"><span>ارزش معاملات آخرین روز</span><b>${BCERT.value}</b></div><div class="kv"><span>پول حقیقی</span><b class="up">${BCERT.realIn}</b></div><small class="mut">طلا، نقره و سکه زنده از TGJU (هر ۳۰ ثانیه)؛ بقیه آخرین روز (${BCERT.asOf}) ${badge("TGJU",S.last.cert)}</small>`)+
+ card("وضعیت بازار گواهی‌ها",`<div class="kv"><span>جلسه معاملاتی (شنبه–چهارشنبه ۱۲ تا ۱۸، پنجشنبه ۱۲ تا ۱۵)</span><b class="${open?"up":""}">${open?"باز · آخرین معامله":"بسته · قیمت پایانی"}</b></div><div class="kv"><span>ارزش معاملات آخرین روز</span><b>${BCERT.value}</b></div>${BCERT.realIn?`<div class="kv"><span>پول حقیقی</span><b class="up">${BCERT.realIn}</b></div>`:""}<small class="mut">قیمت هر گواهی از ره‌آورد ۳۶۵ (همان منبع حباب‌چک): در ساعت بازار «آخرین معامله»، بیرون از آن «پایانی». پشتیبان: حباب‌چک و برای طلا/نقره/سکه TGJU. ثبت‌شده: ${BCERT.asOf} (${BCERT.asOfKind}) ${badge("ره‌آورد",S.last.cert)}</small>`)+
  card("سیگنال‌های حین بازار",certLog.length?certLog.slice(-12).reverse().map(l=>`<div class="kv"><span>${l.t} · ${l.n}</span><b class="${sigC(l.s)}">${l.s}</b><small>${nf(l.p,0)} ت</small></div>`).join(""):`<p class="mut">${open?"منتظر اولین تغییر سیگنال…":"بازار بسته است؛ سیگنال‌ها از ساعت ۱۲:۰۰ روز کاری بعد ثبت می‌شوند."}</p>`)+
- A.map(({c,a})=>card(`${c.n} <small class="mut">${c.s}</small>`,`<div class="kv"><span>هر گواهی (${c.u})</span><b>${nf(a.pc,0)} ت</b><span class="${cls(a.ch)}">${pct(a.ch)}</span></div>
+ A.map(({c,a})=>card(`${c.n} <small class="mut">${c.s}</small>`,`<div class="kv"><span>هر گواهی (${c.u})</span><b>${nf(a.pc,0)} ت</b><span class="${cls(a.ch)}">${pct(a.ch)}</span></div><small class="mut cert-kind" data-ck="${c.k}">${certKindLbl(c)}</small>
   ${c.ul!=="هر گواهی"?`<div class="kv"><span>${c.ul}</span><b>${nf(a.price,0)} ت</b></div>`:""}
   ${a.intr?`<div class="kv"><span>ارزش ذاتی ${c.ul}</span><b>${nf(c.k==="coin"?a.intr:a.intr,0)} ت</b><span class="${cls(-a.bb)}">حباب ${pct(a.bb)}</span></div>`:""}
   <div class="kv"><span>۳۰ روز</span><b class="${cls(c.c30)}">${c.c30!=null?pct(c.c30):"—"}</b><small>ارزش معامله ${c.val}</small></div>
-  <div class="kv"><span>موجودی انبار</span><b>${nf(c.inv,0)}</b><small class="${cls(-c.invCh)}">${c.invCh?(c.invCh>0?"+":"")+nf(c.invCh,0):"بدون تغییر"}</small></div>
+  ${c.inv!=null?`<div class="kv"><span>موجودی انبار (ثبت‌شده)</span><b>${nf(c.inv,0)}</b><small class="${cls(-c.invCh)}">${c.invCh?(c.invCh>0?"+":"")+nf(c.invCh,0):"بدون تغییر"}</small></div>`:""}
   ${CL[c.k]&&CL[c.k].ticks.length>2?spark(CL[c.k].ticks,180,30):""}
   <div class="sigbox ${sigC(a.sig)}"><b>سیگنال: ${a.sig}</b><span>${a.sc<=-0.35?`اگر داری: خروج پله‌ای تا ${nf(a.pc*1.005,0)}؛ ورود دوباره فقط زیر ${nf(a.entry[0],0)}`:`ورود ${nf(a.entry[0],0)}–${nf(a.entry[1],0)} · حد ضرر ${nf(a.stop,0)} · هدف ${nf(a.tg,0)}`}</span></div>
   <p class="tpw">${a.why.join("؛ ")||"داده کافی برای نظر قطعی نیست؛ نگهداری."}</p>${c.k==="coin"?`<small class="mut">قیمت گواهی سکه از ۱۴ آذر در مقیاس جدید (÷۱۰۰۰) نمایش داده می‌شود.</small>`:""}`,a.live?"live":"")).join("");};

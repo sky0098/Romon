@@ -187,11 +187,18 @@
       ".gf-nm{display:block;color:var(--mut,#9aa6b8);font-size:10.5px;line-height:1.3;max-width:150px;white-space:normal}",
       ".gf-t tr.gf-top td{background:var(--up-soft,#13302a)}",
       ".gf-as{font-size:9px;color:var(--warn,#fbbf24);margin-inline-start:2px}",
-      ".gf-rk{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}",
-      ".gf-rk li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;background:var(--s2,#1a2230);border:1px solid var(--line,#222b3a);border-radius:10px;padding:8px 10px;min-height:44px}",
-      ".gf-rk li.gf-top{border-color:var(--up,#34d399)}.gf-rk .i{font-weight:700;color:var(--mut,#9aa6b8);min-width:1.6em;text-align:center}.gf-rk .t{min-width:0}.gf-rk .t small{display:block;color:var(--mut,#9aa6b8);font-size:11px;overflow-wrap:anywhere}.gf-rk .b{font-weight:700;direction:ltr;unicode-bidi:isolate}",
-      ".gf-chips3{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.gf-c{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--s3,#222b3b);white-space:nowrap}.gf-c i{font-style:normal;color:var(--mut,#9aa6b8)}",
-      ".gf-c.neg{color:var(--dn,#f87171)}.gf-c.pos{color:var(--up,#34d399)}.gf-c.main{font-weight:700;border:1px solid currentColor}",
+      ".gf-rk{list-style:none;margin:0;padding:0;border-top:1px solid var(--line,#222b3a)}",
+      ".gf-rkh,.gf-rk li{display:grid;grid-template-columns:28px minmax(0,1fr) repeat(3,64px);column-gap:6px;align-items:center}",
+      ".gf-rkh{font-size:12px;color:var(--mut,#9aa6b8);padding:0 4px 6px;line-height:1.3}.gf-rkh span:nth-child(n+3){text-align:right}",
+      ".gf-rk li{padding:8px 4px;min-height:44px;border-bottom:1px solid var(--line,#222b3a);border-inline-start:3px solid transparent;row-gap:2px}",
+      ".gf-rk li.gf-top{border-inline-start-color:var(--up,#34d399)}",
+      ".gf-rk .i{font-weight:700;color:var(--mut,#9aa6b8);font-size:13px;text-align:center;white-space:nowrap}.gf-rk .t{min-width:0;font-size:14px;line-height:1.35}",
+      ".gf-rk .t b{display:block}.gf-fn{display:block;color:var(--mut,#9aa6b8);font-size:12px;line-height:1.4;overflow-wrap:anywhere}",
+      ".gf-c{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--s3,#222b3b);white-space:nowrap}.gf-c i{font-style:normal;color:var(--mut,#9aa6b8)}",
+      ".gf-c.n{background:none;padding:0;border-radius:0;font-size:14px;font-weight:600;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}.gf-c.n.main{font-size:15px;font-weight:700}",
+      ".gf-c.neg,.gf-c.dn{color:var(--dn,#f87171)}.gf-c.pos,.gf-c.up{color:var(--up,#34d399)}.gf-c.main:not(.n){font-weight:700;border:1px solid currentColor}",
+      ".gf-meta{grid-column:2/-1;color:var(--mut,#9aa6b8);font-size:12px;line-height:1.6;display:flex;flex-wrap:wrap;column-gap:10px}.gf-meta span{white-space:nowrap}",
+      "@media (max-width:399px){.gf-rkh,.gf-rk li{grid-template-columns:22px minmax(0,1fr) repeat(3,57px);column-gap:4px}.gf-c.n{font-size:13.5px}.gf-c.n.main{font-size:14px}}",
       ".gf-ex{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#222b3a)}",
       ".gf-note{font-size:11.5px;color:var(--mut,#9aa6b8);line-height:1.8}",
       ".gf-st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm,13px)}.gf-st i{width:8px;height:8px;border-radius:50%;background:var(--mut,#9aa6b8)}.gf-st i.on{background:var(--up,#34d399)}",
@@ -220,7 +227,7 @@
       '<input id="gfQ" type="search" placeholder="جستجو: نماد یا مدیر" aria-label="جستجوی صندوق">' +
       '<button type="button" class="gf-chip" id="gfRef" title="به‌روزرسانی">↻</button>' +
       '<span class="gf-st" id="gfSt"></span></div>' +
-      '<div><h4 style="margin:4px 0 8px">رتبه‌بندی: منفی‌ترین حباب کل اول (ارزان‌ترین) <small class="mut" id="gfRkN"></small></h4><ol class="gf-rk" id="gfRk"></ol><button type="button" class="gf-more" id="gfMore"></button></div>' +
+      '<div><h4 style="margin:4px 0 8px">رتبه‌بندی: منفی‌ترین حباب کل اول (ارزان‌ترین) <small class="mut" id="gfRkN"></small></h4><div class="gf-rkh" aria-hidden="true"><span>#</span><span>صندوق</span><span>نسبت به گواهی</span><span>نسبت به انس</span><span>حباب کل</span></div><ol class="gf-rk" id="gfRk"></ol><button type="button" class="gf-more" id="gfMore"></button></div>' +
       '<div class="gf-scroll" id="gfScroll"><table class="gf-t" id="gfT"><thead><tr>' + COLS.map(function (c) { return '<th class="c-' + c[0] + '" data-c="' + c[0] + '"><button type="button" data-gfsort="' + c[0] + '">' + c[1] + (UNIT[c[0]] ? "<small>" + UNIT[c[0]] + "</small>" : "<small>&nbsp;</small>") + "</button></th>"; }).join("") + '</tr></thead><tbody id="gfTb"></tbody></table></div>' +
       '<div class="gf-note" id="gfSrc"></div>';
     // events (delegated, bound once on the persistent node)
@@ -288,10 +295,11 @@
     setTxt(ROOT.querySelector("#gfRkN"), "(" + faD(rk.length) + " صندوق پس از فیلتر)");
     setTxt(ol, show.map(function (x) {
       var c = x.c, f = x.f;
-      return '<li class="' + (x.rank <= 3 ? "gf-top" : "") + '" data-s="' + esc(f.s) + '"><span class="i">' + (x.rank <= 3 ? "★" : "") + faD(x.rank) + '</span><span class="t"><b>' + esc(f.s) + "</b>" + (x.rank <= 3 ? ' <small style="display:inline" class="up">ارزان‌تر</small>' : "") +
-        '<span class="gf-chips3">' + chip("نسبت به گواهی", c.fb) + chip("نسبت به انس", c.ob) + chip("کل", c.tot, 1) + "</span>" +
-        "<small>ارزش معاملات " + num(bT(f.val), 1) + " میلیارد ت · حجم " + num(f.vol) + " · سهم طلا " + faD((c.share * 100).toFixed(0)) + "٪" + (c.assumed ? " (فرض)" : "") + " · ۳۰ روز " + sp(f.r30) + "</small></span>" +
-        '<span class="b ' + cl(c.tot) + '">' + sp(c.tot * 100) + "</span></li>";
+      var nm = (f.n || "").replace(/^صندوق (سرمایه‌گذاری|سرمایه گذاری) /, "").trim(), c3 = function (v, m) { return '<span class="gf-c n ' + cl(v) + (m ? " main" : "") + '">' + sp(v == null ? null : v * 100) + "</span>"; };
+      return '<li class="' + (x.rank <= 3 ? "gf-top" : "") + '" data-s="' + esc(f.s) + '"><span class="i">' + (x.rank <= 3 ? "★" : "") + faD(x.rank) + '</span><span class="t"><b>' + esc(f.s) + "</b>" +
+        (nm && nm !== f.s ? '<small class="gf-fn">' + faD(esc(nm)) + "</small>" : "") + "</span>" +
+        c3(c.fb) + c3(c.ob) + c3(c.tot, 1) +
+        '<small class="gf-meta"><span>ارزش معاملات \u2066' + num(bT(f.val), 1) + "\u2069 میلیارد ت</span><span>سهم طلا \u2066" + faD((c.share * 100).toFixed(0)) + "٪\u2069" + (c.assumed ? " (فرض)" : "") + "</span><span>۳۰ روز " + sp(f.r30) + "</span><span>حجم \u2066" + num(f.vol) + "\u2069</span></small></li>";
     }).join("") || '<li><span class="i">—</span><span class="t">هیچ صندوقی با این فیلتر نیست.</span><span></span></li>');
     var mb = ROOT.querySelector("#gfMore"); if (mb) { mb.style.display = rk.length > 10 ? "" : "none"; setTxt(mb, UI.all ? "نمایش ۱۰ مورد اول" : "نمایش همه " + faD(rk.length) + " صندوق"); }
     // table

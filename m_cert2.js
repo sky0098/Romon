@@ -63,9 +63,9 @@
     if (x && x.pc > 0) {
       var v = x.pc / per;
       if (!(rec && (v / rec > 2 || v / rec < 0.5))) /* unit mismatch guard */
-        return { v: v, live: !x.approx, kind: x.kind || "last", kindLbl: (x.kindFa || kindFa(x.kind)) + (x.at ? " " + tfa(x.at) : ""), src: x.src || "" };
+        return { v: v, at: x.at || null, live: !x.approx, kind: x.kind || "last", kindLbl: (x.kindFa || kindFa(x.kind)) + (x.at ? " " + tfa(x.at) : ""), src: x.src || "" };
     }
-    return { v: rec, live: false, kind: c.cert.kind || "close", kindLbl: kindFa(c.cert.kind) + " " + fd(c.cert.date || ""), src: "ثبت‌شده" };
+    return { v: rec, at: null, live: false, kind: c.cert.kind || "close", kindLbl: kindFa(c.cert.kind) + " " + fd(c.cert.date || ""), src: "ثبت‌شده" };
   }
   var ILBL = { spot: "اونس جهانی × دلار آزاد", lme: "LME × دلار آزاد", ime: "میانگین موزون تالار اصلی بورس کالا", kish: "قیر صادراتی تالار کیش × دلار آزاد",
     derived: "ارزش فلز محتوی (مس کاتد بورس کالا + طلا و نقره)", domestic: "قیمت عمده‌فروشی/بازار داخلی" };
@@ -73,7 +73,7 @@
   /* ---------- model ---------- */
   function calc(c) {
     var fr = rateFree(), of = rateOff(), o = oz(), a = ag(), P = certPrice(c), g = c.global, ref = c.ref || { kind: "none" }, k = c.key, H = hob(), hr = H && H.rows[k];
-    var r = { c: c, P: P.v, Plive: P.live, Psrc: P.src, Pkind: P.kind, Plbl: P.kindLbl, free: fr.v, off: of.v, frLive: fr.live, Gusd: null, Glive: false, I: null, Ilive: false, Iwhy: "",
+    var r = { c: c, P: P.v, Pat: P.at, Plive: P.live, Psrc: P.src, Pkind: P.kind, Plbl: P.kindLbl, free: fr.v, off: of.v, frLive: fr.live, Gusd: null, Glive: false, I: null, Ilive: false, Iwhy: "",
       Ikind: ref.kind, Ilabel: ILBL[ref.kind] || "", Iform: "", Gform: "", refDate: ref.date || "", refSrc: ref.src || "" };
     var ozs = num(o.v) + "$", ags = num(a.v) + "$", frs = num(fr.v);
     /* global price in USD per unit */
@@ -124,6 +124,12 @@
 
   /* ---------- in-place writer: every value node has data-cv="key|field" ---------- */
   function tag(live) { return live ? "زنده" : "ثبت‌شده"; }
+  /* price status badge: «آخرین معامله» only while the IME session is open AND the certificate traded today (Tehran); otherwise «پایانی» */
+  function tehDay(ms) { try { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Tehran" }); } catch (e) { return ""; } }
+  function sessOpen() { var P = W.RCertPx; try { if (P && P.session) return P.session(); } catch (e) {} return { open: false }; }
+  function pst(r) { var s = sessOpen(); return s.open && r.Pkind === "last" && r.Plive && r.Pat && tehDay(r.Pat) === tehDay(Date.now()) ? "last" : "close"; }
+  function pstFa(r) { return pst(r) === "last" ? "آخرین معامله" : "پایانی"; }
+  function arr(v) { return v == null || !isFinite(v) ? "" : v <= -0.05 ? " ▼" : v >= 0.05 ? " ▲" : ""; }
   function field(r, f) {
     switch (f) {
       case "P": return [num(r.P), "", r.Plive];
@@ -138,6 +144,10 @@
       case "biS": return [sgn(r.bi), cls2(r.bi), r.biLive];
       case "bfS": return r.bf == null ? ["— (مرجع جهانی ندارد)", "cb-na", false] : [sgn(r.bf), cls2(r.bf), r.bfLive];
       case "c1": return [short(r), "", r.biLive];
+      case "biA": return r.bi == null ? ["—", "cb-na", false] : [sp(r.bi) + arr(r.bi), cls2(r.bi), r.biLive];
+      case "bfA": return r.bf == null ? ["—", "cb-na", false] : [sp(r.bf) + arr(r.bf), cls2(r.bf), r.bfLive];
+      case "Ps": return [pstFa(r), "", false];
+      case "Pt": return [(r.Plive ? (r.Psrc || "ره‌آورد ۳۶۵") + (r.Pat ? " · " + tfa(r.Pat) : "") : "ثبت‌شده " + fd(r.c.cert.date || "")), "", r.Plive];
       case "bf": return [sp(r.bf), cls(r.bf), r.bfLive];
       case "bo": return [sp(r.bo), cls(r.bo), r.boLive];
       case "iv": return [sp(r.iv), cls(r.iv), r.Gflive];
@@ -164,13 +174,19 @@
       if (n.className !== cn) n.className = cn;
     });
     root.querySelectorAll("[data-ct]").forEach(function (n) {
-      var p = n.getAttribute("data-ct").split("|"), r = R[p[0]]; if (!r) return; var live = field(r, p[1])[2], t = tag(live);
-      if (n.textContent !== t) n.textContent = t; var cn = "cb-t " + (live ? "on" : "off"); if (n.className !== cn) n.className = cn;
+      var p = n.getAttribute("data-ct").split("|"), r = R[p[0]]; if (!r) return; var t, cn;
+      if (p[1] === "P") { var k0 = pst(r); t = k0 === "last" ? "آخرین معامله" : "پایانی"; cn = "cb-t cb-ps " + k0; }
+      else { var live = field(r, p[1])[2]; t = tag(live); cn = "cb-t " + (live ? "on" : "off"); }
+      if (n.textContent !== t) n.textContent = t; if (n.className !== cn) n.className = cn;
     });
     root.querySelectorAll("[data-cbar]").forEach(function (n) {
       var p = n.getAttribute("data-cbar").split("|"), r = R[p[0]]; if (!r) return;
       var vals = { P: r.P, I: r.I, G: r.Gf }, mx = Math.max(r.P || 0, r.I || 0, r.Gf || 0) || 1, v = vals[p[1]];
       var w = v ? Math.max(2, v / mx * 100).toFixed(1) + "%" : "0%"; if (n.style.width !== w) n.style.width = w;
+    });
+    root.querySelectorAll("[data-cbst]").forEach(function (n) {
+      var last = AL.some(function (r) { return pst(r) === "last"; }), t = last ? "آخرین معامله" : "پایانی", cn = "cb-t cb-ps " + (last ? "last" : "close");
+      if (n.textContent !== t) n.textContent = t; if (n.className !== cn) n.className = cn; n.title = last ? "بازار باز است؛ قیمت آخرین معامله امروز" : "بیرون از ساعت بازار؛ قیمت پایانی";
     });
     var rf = rateFree(), ozv = oz(), agv = ag();
     if (W.RUsd) root.querySelectorAll("[data-usdavg]").forEach(function (n) { W.RUsd.mount(n); });
@@ -218,20 +234,36 @@
       ".cb-t{font-style:normal;font-size:12px;line-height:1;padding:2px 5px;border-radius:999px;margin-inline-start:4px;vertical-align:middle;white-space:nowrap;display:inline-block;min-width:3.6em;text-align:center}",
       ".cb-t.on{background:var(--up-soft,rgba(52,211,153,.15));color:var(--up)}.cb-t.off{background:var(--s2);color:var(--mut)}",
       /* dashboard card */
-      ".cb-dash .cb-rows{display:flex;flex-direction:column;margin-top:var(--sp2,8px)}",
-      ".cb-dash .cb-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}",
-      ".cb-dash .cb-r:last-child{border-bottom:0}",
-      ".cb-grp{margin-top:8px;border-radius:var(--r-m,10px);padding:4px 10px;border-inline-start:3px solid var(--line)}",
-      ".cb-g-neg{border-inline-start-color:var(--dn);background:var(--dn-soft,rgba(248,113,113,.08))}.cb-g-pos{border-inline-start-color:var(--up);background:var(--up-soft,rgba(52,211,153,.08))}",
-      ".cb-gh{font-size:var(--fs-sm,13px);padding:4px 0}.cb-g-neg .cb-gh b{color:var(--dn)}.cb-g-pos .cb-gh b{color:var(--up)}.cb-gh small{color:var(--mut)}",
-      ".cb-dash .cb-b .cb-v{font-weight:600}",
-      ".cb-sumbox{border:1px solid var(--line);border-radius:var(--r-m,10px);padding:8px 12px;margin:var(--sp2,8px) 0;background:var(--s1)}.cb-sumbox h4{margin:4px 0}",
-      ".cb-sr{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm,13px)}.cb-sr:last-child{border-bottom:0}",
-      ".cb-sr .cb-sn{min-width:7em}.cb-sr .cb-v{font-weight:600}.cb-sr .cb-s1{flex-basis:100%;color:var(--mut);font-size:12px}",
-      ".cb-dash .cb-n{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".cb-dash .cb-b{font-size:var(--fs-sm,13px);text-align:left;min-width:4.6em}.cb-dash .cb-b small{display:block;color:var(--mut);font-size:12px;font-weight:400}",
-      ".cb-dash .cb-p{grid-column:1/-1;font-size:var(--fs-cap,12px);color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 10px}.cb-dash .cb-p b{color:var(--tx);font-weight:500}",
-      ".cb-dash .cb-hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:4px}.cb-dash .cb-hd span:not(:first-child){min-width:4.6em;text-align:left}",
+      ".cb-dash .cb-rows{margin-top:var(--sp2,8px)}",
+      ".cb-ps{background:transparent;border:1px solid var(--line-strong,var(--line));color:var(--mut);font-size:11px;font-weight:500;padding:3px 7px;min-width:0}",
+      ".cb-ps.last{color:var(--tx)}h3 .cb-ps,h4 .cb-ps{margin-inline-start:6px;vertical-align:2px}",
+      /* compact list (dash + summary) */
+      ".cb-split{--cbc:76px;font-size:14px}",
+      ".cb-hd,.cb-rh{display:grid;grid-template-columns:minmax(0,1fr) var(--cbc) var(--cbc) 14px;column-gap:8px;align-items:center}",
+      ".cb-hd{font-size:12px;color:var(--mut);padding:0 2px 6px;border-bottom:1px solid var(--line);line-height:1.3}",
+      ".cb-hd span:not(:first-child){text-align:right}.cb-hd small{display:block;font-size:11px;opacity:.85}",
+      ".cb-grp{margin:0;padding:0;border:0;background:none}",
+      ".cb-gh{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:10px 8px 4px;margin-top:2px;border-inline-start:3px solid var(--line)}",
+      ".cb-gh b{font-weight:600}.cb-gh b small{font-weight:400;color:var(--mut);font-size:12px;margin-inline-start:4px}.cb-gh .cb-cnt{color:var(--mut);font-size:12px;margin-inline-start:auto}",
+      ".cb-g-neg .cb-gh{border-inline-start-color:var(--dn)}.cb-g-pos .cb-gh{border-inline-start-color:var(--up)}",
+      ".cb-r{border-bottom:1px solid var(--line)}.cb-gl .cb-r:last-child{border-bottom:0}",
+      ".cb-rh{width:100%;min-height:44px;padding:8px 2px;background:none;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}",
+      ".cb-rh:hover{background:var(--s2)}.cb-rh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}",
+      ".cb-n{font-weight:600;font-size:14px;line-height:1.35;min-width:0;overflow-wrap:anywhere;white-space:normal}",
+      ".cb-b{direction:ltr;text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}",
+      ".cb-b .cb-v{font-weight:600}",
+      ".cb-chev{width:14px;height:14px;justify-self:end;opacity:.55;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E\") center/contain no-repeat;transition:transform .15s}",
+      ".cb-r.open .cb-chev{transform:rotate(180deg)}",
+      ".cb-x{padding:2px 8px 10px;font-size:13px}.cb-x[hidden]{display:none}",
+      ".cb-x1{margin:0 0 6px;color:var(--tx);line-height:1.7}.cb-x1 .cb-v{white-space:normal}",
+      ".cb-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}",
+      ".cb-kv>div{background:var(--s2);border-radius:8px;padding:6px 8px;min-width:0}.cb-kv dt{font-size:12px;color:var(--mut);margin:0}.cb-kv dd{margin:2px 0 0;font-weight:600;font-size:14px}",
+      ".cb-kv .cb-t{display:block;margin:4px 0 0;width:max-content}",
+      ".cb-xs{margin:6px 0 0;font-size:12px;color:var(--mut);line-height:1.7;overflow-wrap:anywhere}.cb-xs .cb-v{white-space:normal}",
+      ".cb-help{margin-top:var(--sp2,8px);font-size:12px}.cb-help>summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}",
+      ".cb-ua details:not([open]) .ua-st{display:none}.cb-ua summary{line-height:1.6}.cb-ua summary::after{content:' · منابع';color:var(--mut);font-size:12px}.cb-ua details[open] summary::after{content:''}",
+      "@media (max-width:359px){.cb-split{--cbc:68px}.cb-b{font-size:14px}.cb-kv{grid-template-columns:1fr 1fr}}",
+      ".cb-sumbox{border:1px solid var(--line);border-radius:var(--r-m,10px);padding:8px 10px;margin:var(--sp2,8px) 0;background:var(--s1)}.cb-sumbox h4{margin:4px 0 8px}",
       ".cb-dash .cb-acts{display:flex;flex-wrap:wrap;gap:var(--sp2,8px);margin-top:var(--sp2,8px);align-items:center}",
       ".cb-btn{min-height:var(--tap,40px);padding:0 14px;border-radius:var(--r-pill,999px);border:1px solid var(--line-strong);background:var(--s2);color:var(--tx);font:inherit;font-size:var(--fs-sm,13px);cursor:pointer}",
       ".cb-btn.pri{background:var(--acc-soft,rgba(165,180,252,.15));border-color:var(--acc)}",
@@ -272,27 +304,45 @@
   }
 
   /* ---------- dashboard card ---------- */
-  function splitHTML(R, rowFn, title) {
+  /* compact bubble list (dashboard card + cert-tab summary): one header row, one row per certificate (full name, two aligned
+     numeric columns), light group headers, tap a row to expand its price details. Rows [data-cbrow] are moved, never rebuilt. */
+  function splitHTML(R, rowFn) {
     var L = { neg: [], pos: [], na: [] }; R.forEach(function (r) { L[grp(r)].push(r); });
-    var hd = { neg: "▼ حباب منفی (ارزان‌تر از ارزش)", pos: "▲ حباب مثبت (گران‌تر از ارزش)", na: "بدون مرجع ذاتی" };
-    return '<div class="cb-split" data-cbsplit>' + ["neg", "pos", "na"].map(function (g) {
-      return '<div class="cb-grp cb-g-' + g + '" data-cbwrap' + (L[g].length ? "" : ' style="display:none"') + '><div class="cb-gh"><b>' + (g === "neg" && title ? title : hd[g]) + '</b> <small data-cbn="' + g + '"></small></div>' +
-        '<div class="cb-gl" data-cbgrp="' + g + '">' + L[g].map(rowFn).join("") + "</div></div>";
-    }).join("") + "</div>";
+    var hd = { neg: "حباب منفی <small>ارزان‌تر از ارزش</small>", pos: "حباب مثبت <small>گران‌تر از ارزش</small>", na: "بدون مرجع ذاتی" };
+    return '<div class="cb-split" data-cbsplit><div class="cb-hd" aria-hidden="true"><span>گواهی</span><span>حباب ذاتی</span><span>حباب کلی<small>دلار آزاد</small></span><i></i></div>' +
+      ["neg", "pos", "na"].map(function (g) {
+        return '<div class="cb-grp cb-g-' + g + '" data-cbwrap' + (L[g].length ? "" : ' style="display:none"') + '><div class="cb-gh"><b>' + hd[g] + '</b><span class="cb-cnt" data-cbn="' + g + '"></span></div>' +
+          '<div class="cb-gl" data-cbgrp="' + g + '">' + L[g].map(rowFn).join("") + "</div></div>";
+      }).join("") + "</div>";
   }
-  function dashRow(r) {
-    var k = r.c.key;
-    return '<div class="cb-r" data-cbrow="' + k + '"><span class="cb-n" title="' + esc(r.c.name) + '">' + esc(r.c.name) + "</span>" +
-      '<span class="cb-b">' + cv(k, "biS") + "<small>حباب ذاتی</small></span>" +
-      '<span class="cb-b">' + cv(k, "bfS") + "<small>حباب کلی ($ آزاد)</small></span>" +
-      '<div class="cb-p"><span>گواهی <b>' + cv(k, "Pc") + "</b>" + lt(k, "P") + "</span><span>ذاتی <b>" + cv(k, "Ic") + "</b></span><span>جهانی <b>" + cv(k, "Gfc") + "</b></span></div></div>";
+  function listRow(r, sum) {
+    var k = r.c.key, id = (sum ? "cbsx-" : "cbdx-") + k;
+    return '<div class="cb-r" data-cbrow="' + k + '"><button type="button" class="cb-rh" data-cbtog aria-expanded="false" aria-controls="' + id + '">' +
+      '<span class="cb-n">' + esc(r.c.name) + "</span>" +
+      '<span class="cb-b">' + cv(k, "biA") + "</span>" +
+      '<span class="cb-b">' + cv(k, "bfA") + '</span><i class="cb-chev" aria-hidden="true"></i></button>' +
+      '<div class="cb-x" id="' + id + '" hidden>' + (sum ? '<p class="cb-x1">' + cv(k, "c1") + "</p>" : "") +
+      '<dl class="cb-kv"><div><dt>قیمت گواهی</dt><dd>' + cv(k, "Pc") + lt(k, "P") + "</dd></div>" +
+      "<div><dt>ارزش ذاتی</dt><dd>" + cv(k, "Ic") + "</dd></div>" +
+      "<div><dt>جهانی (دلار آزاد)</dt><dd>" + cv(k, "Gfc") + "</dd></div></dl>" +
+      '<p class="cb-xs">قیمت: ' + cv(k, "Pt") + " · مرجع ذاتی: " + esc(r.Ilabel || "—") + " · تومان، " + unitFa(r.c.unit) + "</p></div></div>";
   }
+  function dashRow(r) { return listRow(r, false); }
+  function toggleRow(btn) {
+    var x = btn.parentNode.querySelector(".cb-x"); if (!x) return; var open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", open ? "true" : "false"); x.hidden = !open; btn.parentNode.classList.toggle("open", open);
+  }
+  function bindRows(root) {
+    if (!root || root.__cbRows) return; root.__cbRows = 1;
+    root.addEventListener("click", function (e) { var b = e.target && e.target.closest ? e.target.closest("[data-cbtog]") : null; if (b && root.contains(b)) toggleRow(b); });
+  }
+  var NOTE = "قیمت‌ها تومان برای هر واحد پایه. قیمت گواهی از ره‌آورد ۳۶۵: در ساعت بازار آخرین معامله امروز، بیرون از آن پایانی. حباب = (قیمت گواهی ÷ مرجع − ۱) × ۱۰۰. حباب ذاتی نسبت به مرجع هر کالا مثل حباب‌چک (طلا، سکه و نقره = اونس × دلار آزاد، سرب = LME، فلزات صنعتی/میلگرد/گندله = تالار اصلی بورس کالا، قیر = صادراتی کیش)؛ حباب کلی نسبت به قیمت جهانی × دلار آزاد. ▼ قرمز = حباب منفی (ارزان‌تر از مرجع)، ▲ سبز = حباب مثبت (گران‌تر). روی هر ردیف بزنید تا قیمت‌ها باز شود. توصیه سرمایه‌گذاری نیست.";
   function dashHTML() {
     var R = all();
-    return '<section class="card cb-dash" id="cbDash" data-hook><h3>حباب گواهی‌های سپرده</h3>' + '<div class="usdavg" data-usdavg></div>' +
+    return '<section class="card cb-dash" id="cbDash" data-hook><h3>حباب گواهی‌های سپرده <i class="cb-t cb-ps" data-cbst></i></h3>' + '<div class="usdavg cb-ua" data-usdavg></div>' +
       '<div class="cb-rows">' + splitHTML(R, dashRow) + "</div>" +
       '<div class="cb-acts"><button type="button" class="cb-btn pri" data-cb-go>جزئیات کامل ←</button></div>' +
-      '<p class="cb-note">همه گواهی‌ها نمایش داده شده‌اند؛ منفی‌ترین حباب اول. قیمت‌ها تومان برای هر واحد پایه. قیمت گواهی از ره‌آورد ۳۶۵: در ساعت بازار آخرین معامله، بیرون از آن پایانی. حباب = (قیمت گواهی ÷ مرجع − ۱) × ۱۰۰؛ مرجع ذاتی مثل حباب‌چک: طلا، سکه و نقره = اونس × دلار آزاد، سرب = LME، فلزات صنعتی/میلگرد/گندله = تالار اصلی بورس کالا، قیر = صادراتی کیش. سبز ▼ = ارزان‌تر از مرجع، نارنجی/قرمز ▲ = گران‌تر. توصیه سرمایه‌گذاری نیست. داده ثبت‌شده: ' + asOfFa() + "</p></section>";
+      '<details class="cb-help"><summary>راهنما و روش محاسبه</summary><p class="cb-note">' + NOTE + " داده ثبت‌شده: " + asOfFa() + "</p></details></section>";
   }
   function isWide(e) {
     if (!e || !e.classList) return true; if (!e.classList.contains("card")) return true; if (e.classList.contains("tp") || e.classList.contains("cb-full")) return true;
@@ -308,7 +358,7 @@
     var card = el.querySelector("#cbDash");
     if (!card) {
       var t = D.createElement("template"); t.innerHTML = dashHTML(); card = t.content.firstElementChild;
-      card.querySelector("[data-cb-go]").onclick = goDetail;
+      card.querySelector("[data-cb-go]").onclick = goDetail; bindRows(card);
     }
     var da = el.querySelector(":scope > .card.da"), anchor = da;
     if (da && da.nextElementSibling && da.nextElementSibling.classList.contains("rs-wl")) anchor = da.nextElementSibling;
@@ -372,10 +422,8 @@
   function detailHTML() {
     var c = C(), R = all(), U = c.usd;
     var h = '<section class="card cb-full" id="cbDetail" data-hook><h3>ارزش ذاتی و حباب گواهی‌ها</h3>';
-    h += '<div class="cb-sumbox" id="cbSum"><h4>جمع‌بندی: گواهی‌های با حباب منفی</h4>' + splitHTML(R, function (r) {
-      var k = r.c.key;
-      return '<div class="cb-sr" data-cbrow="' + k + '"><b class="cb-sn">' + esc(r.c.name) + '</b><span>حباب ذاتی ' + cv(k, "biS") + '</span><span>حباب کلی ($ آزاد) ' + cv(k, "bfS") + '</span><small class="cb-s1">' + cv(k, "c1") + "</small></div>";
-    }, "▼ حباب منفی (ارزان‌تر از ارزش)") + '<p class="cb-note">ترتیب: منفی‌ترین حباب ذاتی اول، سپس گواهی‌های با حباب مثبت (بیشترین اول). حباب ذاتی نسبت به مرجع داخلی/جهانی هر کالا، حباب کلی نسبت به قیمت جهانی × دلار آزاد.</p></div>' + '<div class="usdavg" data-usdavg></div>';
+    h += '<div class="cb-sumbox" id="cbSum"><h4>جمع‌بندی: گواهی‌های با حباب منفی و مثبت <i class="cb-t cb-ps" data-cbst></i></h4>' + splitHTML(R, function (r) { return listRow(r, true); }) +
+      '<p class="cb-note">منفی‌ترین حباب ذاتی اول، سپس حباب مثبت (بیشترین اول). روی هر ردیف بزنید تا خلاصه و قیمت‌ها باز شود. ▼ قرمز = ارزان‌تر از مرجع، ▲ سبز = گران‌تر.</p></div>' + '<div class="usdavg cb-ua" data-usdavg></div>';
     h += '<div class="cb-disc">⚠ این بخش توصیه سرمایه‌گذاری نیست. قیمت گواهی‌ها از ره‌آورد ۳۶۵ (در ساعت بازار آخرین معامله، بعد از آن پایانی). مقدارهای «زنده» با قیمت لحظه‌ای گواهی، اونس، LME و دلار دوباره محاسبه می‌شوند؛ مرجع‌های بورس کالا از حباب‌چک خوانده می‌شوند. داده ثبت‌شده: ' + asOfFa() + ".</div>";
     h += "<h4>نرخ‌های دلار و فلزات پایه</h4><div class=\"cb-rates\">" +
       '<div class="cb-rate">دلار آزاد<b><span class="cb-v" data-cr="free"></span> تومان</b><i class="cb-t" data-cr="freesrc"></i><small>میانگین منابع دلار آزاد (جزئیات بالا) · tgju ثبت‌شده: ' + num(U.free.toman) + " · " + fd(U.free.date) + "<br>" + link("https://call4.tgju.org/ajax.json") + "</small></div>" +
@@ -388,7 +436,7 @@
         return '<tr><td class="cb-name">' + esc(r.c.name) + "<small>" + unitFa(r.c.unit) + "</small></td><td>" + cv(k, "P") + lt(k, "P") + "<small>" + cv(k, "Pk") + "</small></td><td><small>" + esc(r.Ilabel) + "</small></td><td>" + cv(k, "I") + lt(k, "I") + "</td><td>" + cv(k, "Gu") + "</td><td>" + cv(k, "Gf") + lt(k, "Gf") + "</td><td>" + cv(k, "Go") + "</td><td>" + cv(k, "bi") + lt(k, "bi") +
           "</td><td>" + cv(k, "bf") + "</td><td>" + cv(k, "bo") + "</td><td>" + cv(k, "hb") + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
-      '<div class="cb-leg"><span><b class="cb-pos">قرمز</b> = گواهی گران‌تر از مرجع (حباب مثبت بیش از ۳٪)</span><span><b class="cb-neg">سبز</b> = ارزان‌تر (حباب منفی)</span><span><i class="cb-t on">زنده</i> با داده لحظه‌ای</span><span><i class="cb-t off">ثبت‌شده</i> از آخرین برداشت</span></div>';
+      '<div class="cb-leg"><span><b class="cb-neg">قرمز ▼</b> = ارزان‌تر از مرجع (حباب منفی بیش از ۳٪)</span><span><b class="cb-pos">سبز ▲</b> = گران‌تر (حباب مثبت بیش از ۳٪)</span><span><i class="cb-t cb-ps close">پایانی</i>/<i class="cb-t cb-ps last">آخرین معامله</i> وضعیت قیمت گواهی</span><span><i class="cb-t on">زنده</i> با داده لحظه‌ای</span><span><i class="cb-t off">ثبت‌شده</i> از آخرین برداشت</span></div>';
     h += "<h4>جزئیات هر گواهی</h4>" + ord(R).map(detailOne).join("");
     h += "<h4>روش کلی</h4><p class=\"cb-note\" style=\"font-size:var(--fs-sm,13px)\">" + esc(c.method_fa) + "</p>";
     if (c.not_found && c.not_found.length) h += '<p class="cb-note">پیدا نشد: ' + esc(c.not_found.join(" · ")) + "</p>";
@@ -398,7 +446,7 @@
   }
   function placeDetail(el) {
     var sec = el.querySelector("#cbDetail");
-    if (!sec) { var t = D.createElement("template"); t.innerHTML = detailHTML(); sec = t.content.firstElementChild; }
+    if (!sec) { var t = D.createElement("template"); t.innerHTML = detailHTML(); sec = t.content.firstElementChild; bindRows(sec); }
     if (sec.parentNode !== el || sec.nextElementSibling && !sec.nextElementSibling.hasAttribute("data-hook")) el.appendChild(sec);
     paint(sec);
   }

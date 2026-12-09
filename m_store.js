@@ -243,9 +243,11 @@ function stockQuote(s){var c=SQ[s];if(c&&Date.now()-c.at<60000)return c;var q=nu
  if(q&&typeof q.then==="function"){SQ[s]=Object.assign({},bk||{},{at:Date.now(),pending:true});q.then(function(r){if(r){SQ[s]=normQ(r,bk);paintPrices();}}).catch(function(){});return SQ[s];}
  SQ[s]=q?normQ(q,bk):Object.assign({},bk||{},{at:Date.now(),baked:!!bk});return SQ[s];}
 function normQ(r,bk){var o={at:Date.now()};o.p=r.p!=null?+r.p:r.price!=null?+r.price:r.last!=null?+r.last:bk&&bk.p;o.ch=r.ch!=null?+r.ch:r.change!=null?+r.change:r.pct!=null?+r.pct:bk&&bk.ch;
- o.link=r.link||r.url||(bk&&bk.link)||(r.insCode?"https://www.tsetmc.com/instInfo/"+r.insCode:null);o.n=r.n||r.name||(bk&&bk.n);return o;}
-function pxHTML(x){if(x.t==="token"){var q=TP[x.s];if(!q)return ["…",""];var p=q.usd!=null?"$"+NF(q.usd):NF(q.irt,0)+" ت";return [p,q.ch!=null?PCT(q.ch):"—",q.ch];}
- var s=stockQuote(x.s);return [s.p!=null?NF(s.p,0)+" <small>ریال</small>":"—",s.ch!=null?PCT(s.ch):"—",s.ch];}
+ o.link=r.link||r.url||(bk&&bk.link)||(r.insCode?"https://www.tsetmc.com/instInfo/"+r.insCode:null);o.n=r.n||r.name||(bk&&bk.n);o.live=!!r.live;o.lat=r.live&&r.at?r.at:null;o.baked=!r.live&&o.p!=null;return o;}
+function hmT(t){try{return new Date(t).toLocaleTimeString(isEn()?"en-GB":"fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"});}catch(e){return"";}}
+function frTag(live,at,baked){return live&&at?' <small class="fr live">زنده '+hmT(at)+"</small>":baked?' <small class="fr baked">ذخیره‌شده '+esc((W.BAKED||{}).asOf||"")+"</small>":at?' <small class="fr stale">'+hmT(at)+"</small>":"";}
+function pxHTML(x){if(x.t==="token"){var q=TP[x.s];if(!q)return ["…",""];var p=(q.usd!=null?"$"+NF(q.usd):NF(q.irt,0)+" ت")+frTag(q.at&&Date.now()-q.at<120000,q.at,false);return [p,q.ch!=null?PCT(q.ch):"—",q.ch];}
+ var s=stockQuote(x.s);return [s.p!=null?NF(s.p,0)+" <small>ریال</small>"+frTag(s.live,s.lat,s.baked||(!s.live&&s.p!=null)):'<small class="mut">داده موجود نیست</small>',s.ch!=null?PCT(s.ch):"—",s.ch];}
 function rowHTML(x,i){var link=null,label=esc(x.s),sub="";
  if(x.t==="stock"){var s=stockQuote(x.s);link=s.link||null;if(s.n)sub=' title="'+esc(s.n)+'"';}
  var name=link?'<a href="'+esc(link)+'" target="_blank" rel="noopener"'+sub+">"+label+"</a>":label;var px=pxHTML(x);
@@ -276,7 +278,9 @@ function wlAdd(scope){var id="rsWl_"+scope,inp=D.getElementById(id+"I"),ts=D.get
  if(t==="stock"&&g==="token"&&scope==="tse"){TOAST("در این کارت فقط سهم بورس تهران اضافه می‌شود");return;}
  var s=normSym(raw,t);if(!s)return;var a=WL();if(a.some(function(x){return x.t===t&&x.s===s;})){TOAST("این نماد در واچ‌لیست هست");return;}
  a.push({s:s,t:t,at:Date.now()});drafts[scope]="";drafts[scope+"Tset"]=false;inp.value="";RStore.set("watchlist",a);TOAST((t==="token"?"توکن ":"سهم ")+s+" اضافه شد");if(t==="token")fetchTokens();}
-function wlDel(i){var a=WL();if(i<0||i>=a.length)return;var s=a[i].s;a.splice(i,1);RStore.set("watchlist",a);TOAST(s+" حذف شد");}
+function wlDel(i){var a=WL();if(i<0||i>=a.length)return;var s=a[i].s;a.splice(i,1);
+ /* the pressed delete button sits inside the rows that refreshRows() refuses to rebuild while focused → move focus to the add field first (bug: row stayed visible until reload) */
+ var ae=D.activeElement,sec=ae&&ae.closest&&ae.closest(".rs-wl");if(ae&&ae.blur)ae.blur();RStore.set("watchlist",a);TOAST(s+" حذف شد");if(sec){var inp=sec.querySelector("input[list]");if(inp)try{inp.focus({preventScroll:true});}catch(e){}}}
 function htmlNode(h){var t=D.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild;}
 
 /* ---------------- 4. CAPITAL ---------------- */

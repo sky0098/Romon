@@ -74,8 +74,8 @@ function analyze(k,opt={}){
 /* ---------- live feeds with multi-source fallback ---------- */
 S.src={};S.srcErr={};
 async function chain(name,list){const order=S._pref&&S._pref[name]!=null?[list[S._pref[name]],...list.filter((_,i)=>i!==S._pref[name])]:list;
- for(const [label,fn] of order){try{const r=await fn();if(r===false)throw new Error("empty");S.src[name]=label;S._pref=S._pref||{};S._pref[name]=list.findIndex(x=>x[0]===label);S.srcErr[name]=null;return r;}catch(e){S.srcErr[name]=label+": "+(e.message||"خطا");}}
- S.src[name]="ناموفق";throw new Error("all sources failed: "+name);}
+ S.okAt=S.okAt||{};S.failAt=S.failAt||{};for(const [label,fn] of order){try{const r=await fn();if(r===false)throw new Error("empty");S.src[name]=label;if(/ذخیره|ثبت‌شده|baked/i.test(label)){S.bakedSrc=S.bakedSrc||{};S.bakedSrc[name]=!S.okAt[name];S.failAt[name]=Date.now();}else{S.okAt[name]=Date.now();if(S.bakedSrc)S.bakedSrc[name]=false;}S._pref=S._pref||{};S._pref[name]=list.findIndex(x=>x[0]===label);S.srcErr[name]=null;return r;}catch(e){S.srcErr[name]=label+": "+(e.message||"خطا");}}
+ S.src[name]="ناموفق";S.failAt[name]=Date.now();throw new Error("all sources failed: "+name);}
 const WATCH=["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","PAXGUSDT","ALGOUSDT","STRKUSDT","ZECUSDT","DOGEUSDT","ADAUSDT","TONUSDT"];
 let ws,wsSyms=new Set(WATCH),wsIdx=0;
 const okxId=s=>s.replace("USDT","-USDT"),bySym=s=>s;

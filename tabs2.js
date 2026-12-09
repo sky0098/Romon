@@ -2,7 +2,7 @@
 function swing(cl){const k=cl.map((c,i)=>({h:c,l:c,c,o:cl[i-1]||c,v:1,t:i}));const p=I.pivots(k,2),last=cl[cl.length-1];const sup=p.lo.filter(x=>x<last).sort((a,b)=>b-a)[0]||Math.min(...cl.slice(-10));const res=p.hi.filter(x=>x>last).sort((a,b)=>a-b)[0];return {entry:last,stop:Math.round(sup*0.98),t1:Math.round(res||last*1.12),t2:Math.round(last*1.25)};}
 R.tse=()=>{const B=BAKED;return card("شاخص‌ها "+bakedB(),[["شاخص کل",B.tse.total],["هم‌وزن",B.tse.eq],["فرابورس",B.tse.fara]].map(x=>`<div class="kv"><span>${x[0]}</span><b>${nf(x[1][0],0)}</b><span class="${cls(x[1][1])}">${x[1][1]>=0?"+":""}${nf(x[1][1],0)} (${pct(x[1][2])})</span></div>`).join(""))+
  `<h2 class="sec">۵ سهم مستعد رشد امروز</h2>`+B.picks.map(p=>{const s=swing(p.cl);return `<section class="card pick"><div class="ph"><b class="big">${p.s}</b><small>${p.n}</small><span class="up">${pct(p.ch,1)}</span></div>
- <div class="kv"><span>قیمت</span><b>${nf(p.p,0)} ریال</b>${spark(p.cl,120,30)}</div>
+ <div class="kv"><span>قیمت</span><b>${nf(p.p,0)} ریال</b>${spark(p.cl,120,30)}</div><div class="pxkind mut" data-pxk="${escH(p.s)}">پایانی ذخیره‌شده · ${BAKED.asOf} · TSETMC</div>
  <div class="chips">${["بنیادی","کدال","روند","حجم","تابلو"].map((c,i)=>`<span class="chip ${i===1&&p.g==="—"?"":"on"}">${i===1&&p.g==="—"?"✕":"✓"} ${c}</span>`).join("")}</div>
  <div class="grid2 tight"><div>P/E: <b>${fa(p.pe)}</b> (گروه ${fa(p.spe)})</div><div>رشد سود کدال: <b>${p.g}</b></div><div>حجم نسبی: <b>${fa(p.v)}×</b></div><div>ورود پول حقیقی: <b class="up">${fa(p.inf)} میلیارد ت</b></div><div>قدرت خریدار: <b>${fa(p.bp)}</b></div><div>صف خرید: <b>${p.q?"دارد":"ندارد"}</b></div></div>
  <div class="grid2 tight lv"><div>ورود: <b>${nf(s.entry,0)}</b></div><div>حد ضرر: <b class="dn">${nf(s.stop,0)}</b></div><div>تارگت ۱: <b class="up">${nf(s.t1,0)}</b></div><div>تارگت ۲ (سوئینگ): <b class="up">${nf(s.t2,0)}</b></div></div>
@@ -165,7 +165,7 @@ function aiCtx(){const t=k=>S.tk[k]||{},f=BAKED.fx,b=BAKED,lines=[];
  if(S.fng)lines.push(`ترس و طمع کریپتو: ${S.fng.value} (${S.fng.value_classification})`);
  if(S.global&&S.global.market_cap_percentage)lines.push(`دامیننس BTC: ${(+S.global.market_cap_percentage.btc).toFixed(1)}٪`);
  if(S.okx&&S.okx.BTC)lines.push(`فاندینگ BTC: ${S.okx.BTC.fr.toFixed(4)}٪`);
- if(S.xau)lines.push(`انس طلا: ${S.xau.toFixed(1)} دلار`);lines.push(`تتر: ${Math.round(usdT())} تومان، دلار آزاد ${f.usd} تومان (${b.asOf})`);
+ if(!(S.tk.BTCUSDT&&S.tk.BTCUSDT.c))lines.push("کریپتو: داده موجود نیست");else lines.push(`(قیمت‌های کریپتو از ${S.src.ws||S.src.price||"منبع زنده"}، ساعت ${daT(S.last.bin)} تهران)`);if(S.xau)lines.push(`انس طلا: ${S.xau.toFixed(1)} دلار (${S.src.gold||""}${S.xauProxy?"، پروکسی توکن طلا":""}، ساعت ${daT((S.okAt||{}).gold)} تهران)`);else lines.push("انس طلا: داده موجود نیست");{const U=window.USDAVG;lines.push(`تتر (رمزارز، جدا از دلار): ${Math.round(usdT())} تومان؛ دلار آزاد (اسکناس): ${U&&U.value?U.value+" تومان، "+(U.manual?"ورودی دستی کاربر":U.live?"میانگین منابع زنده":"ذخیره‌شده"):f.usd+" تومان (ذخیره‌شده "+b.asOf+")"}`);}
  const g=g18In(),ci=coinIn();if(g)lines.push(`ارزش ذاتی طلای ۱۸: ${Math.round(g)} ت/گرم، سکه امامی بازار ${f.emami} ت، حباب سکه ${bub(f.emami,ci).toFixed(1)}٪`);
  lines.push(`بورس تهران (${b.asOf}): شاخص کل ${b.tse.total[0]} (${b.tse.total[2]}٪)، هم‌وزن ${b.tse.eq[2]}٪، فرابورس ${b.tse.fara[2]}٪، ارزش معاملات ${b.tse.valueHemat} همت`);
  const H=window.TSEH||{};if(H.total&&H.total.length>60){const a=H.total.map(x=>x[1]),l=a[a.length-1];lines.push(`شاخص کل: تغییر ۱ ماه ${((l/a[a.length-22]-1)*100).toFixed(1)}٪، ۳ ماه ${((l/a[a.length-66]-1)*100).toFixed(1)}٪`);}
@@ -218,6 +218,7 @@ const _ticker=ticker;S._tp=S._tp||{};ticker=function(){_ticker();$$("#ticker .ti
 (function(){const f=el(`<button id="aiFab" aria-label="هوش مصنوعی">✦</button>`);document.body.appendChild(f);f.onclick=()=>{aiSheet().classList.add("on");aiDraw();setTimeout(()=>$("#aiQ")&&$("#aiQ").focus(),200);};
  window.addEventListener("resize",()=>{if(S.tab==="tse"){const cv=$("#cvIdx");if(cv)drawIdx(cv,idxPts());}});})();
 
+const escH=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---- Top pick per section + 3d / 1w / 1m / 1y horizons ---- */
 const HZ=[[3,"۳ روزه",10],[7,"۱ هفته",20],[30,"۱ ماهه",50],[365,"۱ ساله",200]];
 function horizons(cl,price){price=price||cl[cl.length-1];const lr=cl.slice(1).map((v,i)=>Math.log(v/cl[i]));const vv=lr.slice(-60),m=vv.reduce((a,b)=>a+b,0)/vv.length;const vol=Math.sqrt(vv.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,vv.length-1))||0.01;
@@ -225,7 +226,7 @@ function horizons(cl,price){price=price||cl[cl.length-1];const lr=cl.slice(1).ma
  return HZ.map(([d,n,L])=>{if(cl.length<Math.min(L,cl.length>=30?L:30)+2&&d>=365)return {d,n,na:1};const LL=Math.min(L,cl.length-2);const mu=lr.slice(-LL).reduce((a,b)=>a+b,0)/LL*({3:.5,7:.5,30:.4,365:.25}[d]);
   let drift=mu*d;if(d<=7&&rs>72)drift-=vol*0.6;if(d<=7&&rs<28)drift+=vol*0.6;const sd=vol*Math.sqrt(d);const z=drift/sd;
   const c=price*Math.exp(drift);return {d,n,z,out:z>0.25?"up":z<-0.25?"dn":"flat",lo:c*Math.exp(-sd),hi:c*Math.exp(sd),tg:c,conf:Math.round(Math.min(75,50+Math.abs(z)*30)),few:cl.length<L};});}
-function hzTable(h,dec){const ol={up:["صعودی","up"],dn:["نزولی","dn"],flat:["خنثی",""]};return `<div class="hz">${h.map(x=>x.na?`<div><small>${x.n}</small><b>—</b><span class="mut">داده کافی نیست</span></div>`:`<div><small>${x.n}</small><b class="${ol[x.out][1]}">${ol[x.out][0]}</b><span>بازه: ${nf(x.lo,dec)} تا ${nf(x.hi,dec)}</span><span>هدف: <b>${nf(x.tg,dec)}</b></span><span class="mut">اطمینان ${fa(x.conf)}٪${x.few?" · داده محدود":""}</span></div>`).join("")}</div>`;}
+function hzTable(h,dec){const ol={up:["صعودی","up"],dn:["نزولی","dn"],flat:["خنثی",""]};return `<div class="hz">${h.map(x=>x.na?`<div><small>${x.n}</small><b>—</b><span class="mut">داده کافی نیست</span></div>`:`<div><small>${x.n}</small><b class="${ol[x.out][1]}">${ol[x.out][0]}</b><span>بازه: ${nf(x.lo,dec)} تا ${nf(x.hi,dec)}</span><span>هدف: <b>${nf(x.tg,dec)}</b></span><span class="mut" title="z = بازده مورد انتظار ÷ انحراف معیار در این افق؛ احتمال یا درصد موفقیت نیست">شدت روند z: ${nf(x.z,2)}${x.few?" · داده محدود":""}</span></div>`).join("")}</div>`;}
 function hzScore(h){const w={3:.15,7:.3,30:.35,365:.2};return h.reduce((a,x)=>a+(x.na?0:x.z*w[x.d]),0);}
 const TPC={t:0,busy:false,crypto:null,gold:null};
 async function tpLoad(){if(TPC.busy||Date.now()-TPC.t<300000)return;TPC.busy=true;try{
@@ -235,25 +236,28 @@ async function tpLoad(){if(TPC.busy||Date.now()-TPC.t<300000)return;TPC.busy=tru
  TPC.crypto=res.filter(x=>x&&x.k.length>60).map(({s,k})=>{const cl=k.map(c=>c.c),h=horizons(cl,S.px[s]||cl[cl.length-1]);const r=I.rsi(cl,14);const c30=(cl[cl.length-1]/cl[cl.length-31]-1);return {s,h,sc:hzScore(h)+Math.max(-1,Math.min(1,c30*2))-(r[r.length-1]>75?0.4:0),p:S.px[s]||cl[cl.length-1],rsi:r[r.length-1],ch30:(cl[cl.length-1]/cl[cl.length-31]-1)*100};}).sort((a,b)=>b.sc-a.sc);
  const g=await klines("PAXGUSDT","1d",400).catch(()=>null);if(g&&g.length>60){const cl=g.map(c=>c.c);TPC.gold={h:horizons(cl,S.xau||cl[cl.length-1]),cl};}
  TPC.t=Date.now();}finally{TPC.busy=false;}const c=$("#view .card.tp");if(c&&["trade","hold","gold","ime","macro","risk"].includes(S.tab)){const h=tpCard(S.tab),n=h?el(h):null;if(n&&n.nodeType===1){c.replaceWith(n);$$("[data-ask]",n).forEach(b=>{b.onclick=()=>aiAsk(b.dataset.ask);});}else c.remove();}}
+function tsePxLine(p){let live=null;try{const q=window.RMarket&&RMarket.quoteNow(p.s);if(q&&q.live&&q.price)live=q;}catch(e){}
+ const base=`<div class="pxkind"><span>قیمت پایانی ذخیره‌شده: <b>${nf(p.p,0)} ریال</b></span> <span class="bdg baked">ذخیره‌شده · ${BAKED.asOf} · TSETMC</span></div>`;
+ return base+(live?`<div class="pxkind"><span>آخرین معامله: <b>${nf(live.price,0)} ریال</b></span> <span class="bdg live">زنده · ${new Date(live.at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"})} · TSETMC</span></div><small class="mut">افق‌ها و ارزش منصفانه با قیمت پایانی ذخیره‌شده محاسبه شده‌اند، نه آخرین معامله.</small>`:"");}
 function tseTop(){const P=BAKED.picks.map(p=>{const h=horizons(p.cl,p.p);const fair=p.pe&&p.spe?p.p/p.pe*Math.min(p.spe,p.pe*1.6):null;const up=fair?(fair/p.p-1)*100:null;
   h[3]=fair?{d:365,n:"۱ ساله",z:up>15?1:up<-10?-1:0,out:up>15?"up":up<-10?"dn":"flat",lo:Math.min(p.p,fair)*0.9,hi:Math.max(p.p,fair)*1.05,tg:fair,conf:Math.round(Math.min(70,45+Math.abs(up)/4)),few:1}:{d:365,n:"۱ ساله",na:1};
   return {p,h,sc:hzScore(h)+(up||0)/100+p.inf/200,up};}).sort((a,b)=>b.sc-a.sc);return P;}
-function tpCard(sec){const fmt=(x,d)=>x;let title="",body="",why="";
- if(sec==="trade"||sec==="hold"){const C=TPC.crypto;if(!C){tpLoad();return card("پیشنهاد برتر","در حال محاسبه از کندل‌های روزانه…","tp");}
+function tpCard(sec){const fmt=(x,d)=>x;let title="",body="",why="",pxl="";
+ if(sec==="trade"||sec==="hold"){const C=TPC.crypto;if(!C){tpLoad();return card("رتبهٔ اول مدل روند","در حال محاسبه از کندل‌های روزانه…","tp");}
   const L=sec==="hold"?C.filter(x=>["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","ADAUSDT","TONUSDT"].includes(x.s)):C;const b=L[0];if(!b)return "";
-  title=`${b.s.replace("USDT","")} · $${nf(b.p)}`;why=`بالاترین امتیاز روند چندافقی بین ${fa(L.length)} ${sec==="hold"?"ارز بزرگ":"ارز (بزرگ‌ها و رادار)"}؛ RSI ${nf(b.rsi,0)}، بازده ۳۰ روز ${pct(b.ch30)}. رتبه بعدی: ${L.slice(1,3).map(x=>x.s.replace("USDT","")).join("، ")}.`;body=(b.rsi>72?`<div class="warn">RSI بالای ۷۰ (اشباع خرید)؛ برای ورود منتظر پولبک به محدوده پایین بازه ۳ روزه بمان.</div>`:"")+(b.sc<0?`<div class="warn">فعلاً هیچ‌کدام روند مثبت روشنی ندارند؛ این کم‌ریسک‌ترین گزینه است. ورود فقط پله‌ای یا صبر.</div>`:"")+hzTable(b.h,b.p<1?4:b.p<100?2:0);}
- else if(sec==="gold"||sec==="ime"){const G=TPC.gold;if(!G){tpLoad();return card("پیشنهاد برتر","در حال محاسبه…","tp");}
-  const f=BAKED.fx,cb=bub(f.emami,coinIn());if(sec==="gold"){const g18=g18In();title=cb>8?"طلای آب‌شده / ۱۸ عیار (به‌جای سکه)":"سکه امامی";why=`حباب سکه ${nf(cb,1)}٪؛ ${cb>8?"حباب بالاست، طلای ۱۸ عیار با ارزش ذاتی "+nf(g18,0)+" ت/گرم منطقی‌تر است.":"حباب پایین است، سکه گزینه خوبی است."} افق‌ها بر اساس انس جهانی (دلار):`;}
+  title=`${b.s.replace("USDT","")} · $${nf(b.p)}`;pxl=`<div class="pxkind mut">قیمت دلاری ${S.px[b.s]?"زنده از جریان قیمت کریپتو":"پایانی آخرین کندل روزانه"} · افق‌ها از کندل‌های روزانه</div>`;why=`بالاترین امتیاز روند چندافقی بین ${fa(L.length)} ${sec==="hold"?"ارز بزرگ":"ارز (بزرگ‌ها و رادار)"}؛ RSI ${nf(b.rsi,0)}، بازده ۳۰ روز ${pct(b.ch30)}. رتبه بعدی: ${L.slice(1,3).map(x=>x.s.replace("USDT","")).join("، ")}.`;body=(b.rsi>72?`<div class="warn">RSI بالای ۷۰ (اشباع خرید)؛ برای ورود منتظر پولبک به محدوده پایین بازه ۳ روزه بمان.</div>`:"")+(b.sc<0?`<div class="warn">فعلاً هیچ‌کدام امتیاز روند مثبت ندارند؛ این فقط کم‌منفی‌ترین امتیاز است، نه کم‌ریسک‌ترین گزینه.</div>`:"")+hzTable(b.h,b.p<1?4:b.p<100?2:0);}
+ else if(sec==="gold"||sec==="ime"){const G=TPC.gold;if(!G){tpLoad();return card("رتبهٔ اول مدل روند","در حال محاسبه…","tp");}
+  const f=BAKED.fx,cb=bub(f.emami,coinIn());if(sec==="gold"){const g18=g18In();title=cb>8?"طلای آب‌شده / ۱۸ عیار (به‌جای سکه)":"سکه امامی";why=`حباب سکه ${nf(cb,1)}٪؛ ${cb>8?"حباب بالاست، طلای ۱۸ عیار با ارزش ذاتی "+nf(g18,0)+" ت/گرم منطقی‌تر است.":"حباب سکه زیر ۸٪ است."} افق‌ها بر اساس انس جهانی (دلار):`;}
   else{const ratio=BAKED.cement.demand/BAKED.cement.offer;title=cb>8?"گواهی سپرده شمش طلا":"گواهی سپرده سکه";why=`حباب سکه ${nf(cb,1)}٪ → ${cb>8?"گواهی شمش (بدون حباب سکه)":"گواهی سکه"}. سیمان: تقاضا ${fa(ratio.toFixed(2))}× عرضه، ${ratio>1.2?"بازار فروشنده؛ سهم‌های سیمانی با فروش ماهانه رو به رشد در اولویت‌اند.":"فشار تقاضا معمولی است."} افق‌ها بر اساس انس:`;}
   body=hzTable(G.h,0);}
- else if(sec==="tse"){const T0=tseTop()[0];title=`${T0.p.s} · ${nf(T0.p.p,0)} ریال`;why=`${T0.p.n}؛ P/E ${fa(T0.p.pe)} در برابر صنعت ${fa(T0.p.spe)}${T0.up!=null?`، ارزش منصفانه با P/E صنعت حدود ${nf(T0.h[3].tg,0)} (${pct(T0.up)})`:""}، ورود پول حقیقی ${fa(T0.p.inf)} میلیارد. افق ۱ ساله از ارزش‌گذاری P/E، بقیه از روند ۳۰ روزه:`;body=hzTable(T0.h,0);}
- else if(sec==="macro"||sec==="risk"){const C=TPC.crypto,G=TPC.gold;if(!C||!G){tpLoad();return card("پیشنهاد برتر","در حال محاسبه…","tp");}
+ else if(sec==="tse"){const T0=tseTop()[0];title=`${T0.p.s}`;pxl=tsePxLine(T0.p);why=`${T0.p.n}؛ P/E ${fa(T0.p.pe)} در برابر صنعت ${fa(T0.p.spe)}${T0.up!=null?`، ارزش منصفانه با P/E صنعت حدود ${nf(T0.h[3].tg,0)} (${pct(T0.up)})`:""}، ورود پول حقیقی ${fa(T0.p.inf)} میلیارد. افق ۱ ساله از ارزش‌گذاری P/E، بقیه از روند ۳۰ روزه:`;body=hzTable(T0.h,0);}
+ else if(sec==="macro"||sec==="risk"){const C=TPC.crypto,G=TPC.gold;if(!C||!G){tpLoad();return card("رتبهٔ اول مدل روند","در حال محاسبه…","tp");}
   const T0=tseTop()[0];const H=window.TSEH||{};const ti=H.total&&H.total.length>60?horizons(H.total.map(x=>x[1])):null;
   const m=[["بورس تهران",ti?hzScore(ti):T0.sc],["طلا",hzScore(G.h)],["کریپتو",hzScore((C.find(x=>x.s==="BTCUSDT")||C[0]).h)]].sort((a,b)=>b[1]-a[1]);
-  if(sec==="macro"){title=`بازار برتر: ${m[0][0]}`;why=`رتبه بازارها بر اساس روند چندافقی: ${m.map((x,i)=>`${fa(i+1)}. ${x[0]} (${nf(x[1],2)})`).join("، ")}. افق‌های شاخص کل:`;body=ti?hzTable(ti,0):"";}
-  else{const pos=m.map(x=>[x[0],Math.max(0.35,x[1]+0.8)]);const s=pos.reduce((a,x)=>a+x[1],0);title="تقسیم پیشنهادی سرمایه جدید";why="بر اساس امتیاز روند هر بازار، با ۱۵٪ نقد برای فرصت:";body=`<div class="hz">${pos.map(x=>`<div><small>${x[0]}</small><b>${fa(Math.round(x[1]/s*85))}٪</b></div>`).join("")}<div><small>نقد</small><b>۱۵٪</b></div></div>`;}}
+  if(sec==="macro"){title=`بالاترین امتیاز روند: ${m[0][0]}`;why=`رتبه بازارها بر اساس روند چندافقی: ${m.map((x,i)=>`${fa(i+1)}. ${x[0]} (${nf(x[1],2)})`).join("، ")}. افق‌های شاخص کل:`;body=ti?hzTable(ti,0):"";}
+  else{const pos=m.map(x=>[x[0],Math.max(0.35,x[1]+0.8)]);const s=pos.reduce((a,x)=>a+x[1],0);title="تقسیم نمونهٔ مدل (آموزشی)";why="سهم هر بازار متناسب با امتیاز روند همان بازار، با ۱۵٪ نقد ثابت؛ فرمول ساده است و ریسک شخصی شما را در نظر نمی‌گیرد:";body=`<div class="hz">${pos.map(x=>`<div><small>${x[0]}</small><b>${fa(Math.round(x[1]/s*85))}٪</b></div>`).join("")}<div><small>نقد</small><b>۱۵٪</b></div></div>`;}}
  else return "";
- return card("★ پیشنهاد برتر",`<div class="tph"><b class="big">${title}</b></div><p class="tpw">${why}</p>${body}<small class="mut">مدل آماری روند و نوسان (نه پیش‌بینی قطعی)؛ این توصیه سرمایه‌گذاری نیست.</small>${sec==="macro"||sec==="risk"?"":askBtn("برای «"+title+"» تحلیل ۳ روزه، ۱ هفته، ۱ ماهه و ۱ ساله با سطوح ورود و حد ضرر بده","تحلیل عمیق‌تر")}`,"tp");}
+ return card("رتبهٔ اول مدل روند",`<div class="tph"><b class="big">${title}</b></div>${pxl}<p class="tpw">${why}</p>${body}<details class="tpdef"><summary>این رتبه چطور محاسبه می‌شود؟</summary><p>امتیاز = جمع وزنی شدت روند (z) در افق‌های ۳ روز، ۱ هفته، ۱ ماه و ۱ سال از بازده لگاریتمی روزانه؛ z بازده مورد انتظار تقسیم بر انحراف معیار همان افق است. «هدف» و «بازه» میانه و ±۱ انحراف معیار همین مدل‌اند. این عدد احتمال سود یا درصد موفقیت نیست و روی داده‌های گذشته اعتبارسنجی نشده است.</p></details><small class="mut">مدل آماری روند و نوسان، نه پیش‌بینی قطعی؛ توصیه سرمایه‌گذاری نیست.</small>${sec==="macro"||sec==="risk"?"":askBtn("برای «"+title+"» تحلیل ۳ روزه، ۱ هفته، ۱ ماهه و ۱ ساله با سطوح ورود و حد ضرر بده","تحلیل عمیق‌تر")}`,"tp");}
 ["trade","hold","tse","ime","gold","risk","macro"].forEach(k=>{const o=R[k];R[k]=()=>tpCard(k)+o();});
 setInterval(()=>{if(Date.now()-TPC.t>300000)tpLoad();},60000);
 
@@ -339,7 +343,7 @@ function certHz(c,a){if(!TPC.gold||!["gold","silver","coin"].includes(c.k))retur
  const g=TPC.gold.h,r=a.pc/(S.xau||g[0].tg);return hzTable(g.map(x=>x.na?x:{...x,lo:x.lo*r,hi:x.hi*r,tg:x.tg*r}),0);}
 R.cert=()=>{if(!TPC.gold)tpLoad();const A=BCERT.list.map(c=>({c,a:certAna(c)}));const best=[...A].sort((x,y)=>y.a.sc-x.a.sc)[0];const sigC=s=>/خرید/.test(s)?"up":/فروش|کاهش/.test(s)?"dn":"";
  const open=certOpen("m");
- return card("★ پیشنهاد برتر گواهی",`<div class="tph"><b class="big">${best.c.n} · ${best.a.sig}</b></div><p class="tpw">${best.a.why.slice(0,3).join("؛ ")}.</p>
+ return card("بالاترین امتیاز قاعده‌محور گواهی",`<div class="tph"><b class="big">${best.c.n} · برچسب قاعده: ${best.a.sig}</b></div><div class="pxkind mut">قیمت: ${certKindLbl(best.c)}</div><p class="tpw">${best.a.why.slice(0,3).join("؛ ")}.</p><details class="tpdef"><summary>این امتیاز و سطوح چطور ساخته می‌شوند؟</summary><p>امتیاز جمع چند قاعدهٔ ساده است: حباب نسبت به ارزش ذاتی، تغییر ۳۰ روزه، تغییر موجودی انبار، تغییر روزانه و روند هفتگی انس. برچسب از آستانه‌های ثابت امتیاز می‌آید (≥۱ «خرید»، ≥۰٫۳۵ «خرید پله‌ای»، ≤−۰٫۳۵ «کاهش سهم»، ≤−۱ «فروش»). محدودهٔ ورود، حد ضرر و هدف فاصله‌های درصدی ثابت از قیمت‌اند (فلزات ۱٫۲٪ و بقیه ۲٫۵٪ ضرب در ضریب)، نه تحلیل سطح. روی داده‌های گذشته آزموده نشده و توصیه نیست.</p></details>
   <div class="kv"><span>قیمت هر گواهی</span><b>${nf(best.a.pc,0)} ت</b></div><div class="kv"><span>محدوده ورود</span><b>${nf(best.a.entry[0],0)} تا ${nf(best.a.entry[1],0)}</b></div><div class="kv"><span>حد ضرر / هدف</span><b><span class="dn">${nf(best.a.stop,0)}</span> / <span class="up">${nf(best.a.tg,0)}</span></b></div>${certHz(best.c,best.a)}
   <small class="mut">مدل آماری؛ توصیه سرمایه‌گذاری نیست.</small>${askBtn("گواهی سپرده "+best.c.n+" در بورس کالا را تحلیل کن: حباب، روند، ورود و حد ضرر","تحلیل عمیق‌تر")}`,"tp")+
  card("وضعیت بازار گواهی‌ها",`<div class="kv"><span>جلسه معاملاتی (شنبه–چهارشنبه ۱۲ تا ۱۸، پنجشنبه ۱۲ تا ۱۵)</span><b class="${open?"up":""}">${open?"باز · آخرین معامله":"بسته · قیمت پایانی"}</b></div><div class="kv"><span>ارزش معاملات آخرین روز</span><b>${BCERT.value}</b></div>${BCERT.realIn?`<div class="kv"><span>پول حقیقی</span><b class="up">${BCERT.realIn}</b></div>`:""}<small class="mut">قیمت هر گواهی از ره‌آورد ۳۶۵ (همان منبع حباب‌چک): در ساعت بازار «آخرین معامله»، بیرون از آن «پایانی». پشتیبان: حباب‌چک و برای طلا/نقره/سکه TGJU. ثبت‌شده: ${BCERT.asOf} (${BCERT.asOfKind}) ${badge("ره‌آورد",S.last.cert)}</small>`)+
@@ -391,7 +395,7 @@ function catRender(){const q=TC.q.trim();let L=CAT.filter(x=>(TC.m==="all"||x.ma
  $$("#featList [data-open]").forEach(b=>b.onclick=()=>{const x=CAT[+b.dataset.open];TC.rc=[x.i,...TC.rc.filter(i=>i!==x.i)].slice(0,8);TC.use[x.i]=(TC.use[x.i]||0)+1;ST.set("rc",TC.rc);ST.set("use",TC.use);$("#sheet").classList.remove("on");const tb=$(`#tabs [data-tab="${x.tab}"]`);tb&&tb.click();toast&&toast(x.f);});
  $("#ctMic").onclick=()=>voice(t=>{TC.q=t;catRender();});}
 function voice(cb){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast&&toast("مرورگر از جستجوی صوتی پشتیبانی نمی‌کند");return;}const r=new SR();r.lang="fa-IR";r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=()=>toast&&toast("صدا دریافت نشد");r.start();toast&&toast("بگو…");}
-function postBoot4(){ensureCertTab();const mb=$("#menuBtn");if(mb){mb.textContent="☰ ابزارها";mb.onclick=()=>{$("#sheet").classList.toggle("on");if($("#sheet").classList.contains("on"))catRender();};}
+function postBoot4(){ensureCertTab();const mb=$("#menuBtn");if(mb){mb.textContent="☰ امکانات";mb.onclick=()=>{$("#sheet").classList.toggle("on");if($("#sheet").classList.contains("on"))catRender();};}
  const s=$("#search");if(s&&!$("#mainMic")){const b=document.createElement("button");b.id="mainMic";b.textContent="🎤";b.setAttribute("aria-label","جستجوی صوتی");s.insertAdjacentElement("afterend",b);b.onclick=()=>voice(t=>{s.value=t;s.dispatchEvent(new Event("input"));});}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(postBoot4,0));else setTimeout(postBoot4,0);
 
@@ -408,17 +412,41 @@ function orderTabBar(){const bar=$("#tabs");if(!bar)return;TAB_ORDER.forEach(id=
 function romonHooks(t,el){(window.ROMON_HOOKS||[]).forEach(h=>{try{h(t,el)}catch(e){console.error(e)}});}
 window.romonHooks=romonHooks;
 /* dashboard: "تحلیل امروز" answered inline by the open-source AI chain (30-min memory cache, offline fallback) */
-const DA={txt:"",at:0,busy:false,src:""};
-const DA_Q="با توجه به داده‌های زنده امروز (کریپتو، طلا، دلار و تتر، بورس تهران، بورس کالا) یک تحلیل کوتاه امروز بده: حال کلی بازار، یک اقدام مشخص برای هر بازار و ریسک اصلی.";
+const DA={txt:"",at:0,busy:false,src:"",inp:null,boot:Date.now(),wait:null,auto:0};
+const DA_Q="با توجه به داده‌های زنده امروز (کریپتو، طلا، دلار و تتر، بورس تهران، بورس کالا) یک تحلیل کوتاه امروز بده: حال کلی بازار، یک اقدام مشخص برای هر بازار و ریسک اصلی. اگر برای بازاری داده‌ای در ورودی نیست، فقط بگو داده موجود نیست.";
+/* the exact inputs the analysis is written from, each with value, source and time of the last successful fetch (shared with the summary strip) */
+function daInputs(){const ok=S.okAt||{},b=S.tk&&S.tk.BTCUSDT,u=window.USDAVG;
+ return {btc:b&&b.c?{v:b.c,unit:"دلار",src:S.ws==="live"?(S.src.ws||"WebSocket"):(S.src.price||""),at:S.ws==="live"?S.last.bin:(ok.price||S.last.bin||null)}:null,
+  xau:S.xau?{v:S.xau,unit:"دلار/اونس",src:(S.src.gold||"")+(S.xauProxy?" (پروکسی توکن طلا)":""),at:ok.gold||null}:null,
+  usdt:S.usdtIrt?{v:S.usdtIrt,unit:"تومان",src:S.src.toman||"",at:ok.toman||null}:null,
+  usd:u&&u.value?{v:u.value,unit:"تومان",src:u.manual?"ورودی دستی شما":"میانگین منابع دلار آزاد",at:u.at||null,baked:!u.live&&!u.manual}:null,
+  tse:{v:BAKED.tse.total[0],unit:"واحد",src:"TSETMC (ذخیره‌شده)",asOf:BAKED.asOf,baked:true}};}
+const daT=t=>t?new Date(t).toLocaleTimeString(S.en?"en-GB":"fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}):"";
+function daInpHTML(inp){const n={btc:"بیت‌کوین",xau:"انس طلا",usdt:"تتر",usd:"دلار آزاد",tse:"شاخص کل بورس"};
+ return `<table class="dainp"><caption>ورودی‌های همین تحلیل</caption><tr><th>داده</th><th>مقدار</th><th>منبع</th><th>زمان</th></tr>${Object.keys(n).map(k=>{const x=inp&&inp[k];
+  return x?`<tr><td>${n[k]}</td><td>${nf(x.v,k==="btc"||k==="xau"?2:0)} ${x.unit}</td><td>${escH(x.src)}</td><td>${x.asOf?escH(x.asOf)+" (ذخیره‌شده)":x.at?daT(x.at)+(x.baked?" (ذخیره‌شده)":""):"—"}</td></tr>`:`<tr><td>${n[k]}</td><td colspan="3" class="mut">داده موجود نیست (در زمان نوشتن تحلیل)</td></tr>`;}).join("")}</table>`;}
+/* stale = the analysis was written without crypto/gold but they are available now */
+function daStale(){const i=DA.inp;if(!i)return [];const now=daInputs(),m=[];if(!i.btc&&now.btc)m.push("کریپتو");if(!i.xau&&now.xau)m.push("طلا");return m;}
 function daInner(){if(DA.busy&&!DA.txt)return `<div class="typing" aria-label="در حال تحلیل"><i></i><i></i><i></i></div>`;
- return `<div class="datxt">${DA.txt?mdLite(DA.txt):`<p class="mut">در حال آماده‌سازی…</p>`}</div><div class="dafoot"><small class="mut">${DA.at?`${DA.src==="آفلاین"?"تحلیل آفلاین (سرویس‌ها پاسخ ندادند)":"منبع: "+DA.src} · ${ago(DA.at)}`:""}</small>${DA.busy?`<span class="typing"><i></i><i></i><i></i></span>`:`<button class="ghost" id="daRef">↻ به‌روزرسانی</button>`}</div>`;}
+ if(!DA.txt)return `<p class="mut">${DA.wait?"در انتظار رسیدن دادهٔ کریپتو و طلا…":"در حال آماده‌سازی…"}</p>`;
+ const parts=DA.txt.split(/\n\s*\n|\n(?=\s*[•\-*]|\*\*)/).filter(x=>x.trim());const head=parts.slice(0,1).join("\n"),rest=parts.slice(1).join("\n\n");const st=daStale();
+ return `${st.length?`<div class="warn" role="status">این تحلیل پیش از رسیدن دادهٔ ${st.join(" و ")} نوشته شده است؛ متن آن دربارهٔ این بازارها با اعداد فعلی صفحه هم‌زمان نیست. <button class="ghost" id="daRef2">به‌روزرسانی با دادهٔ فعلی</button></div>`:""}
+ <div class="datxt">${mdLite(head)}</div><details class="damore"><summary>مشاهدهٔ بیشتر: تحلیل کامل، ورودی‌ها و محدودیت‌ها</summary><div class="datxt">${rest?mdLite(rest):""}</div>${daInpHTML(DA.inp)}
+ <p class="mut">متن را ${DA.src==="آفلاین"?"قاعدهٔ آفلاین داخل صفحه":"مدل زبانی متن‌باز ("+escH(DA.src)+")"} فقط از ورودی‌های بالا نوشته است؛ ممکن است خطا داشته باشد. توصیه سرمایه‌گذاری نیست.</p></details>
+ <div class="dafoot"><small class="mut">${DA.at?`${DA.src==="آفلاین"?"تحلیل آفلاین (سرویس‌ها پاسخ ندادند)":"منبع متن: "+escH(DA.src)} · نوشته‌شده ساعت ${daT(DA.at)}`:""}</small>${DA.busy?`<span class="typing"><i></i><i></i><i></i></span>`:`<button class="ghost" id="daRef">↻ به‌روزرسانی</button>`}</div>`;}
 function daPaint(){const b=$("#daBox");if(b)b.innerHTML=daInner();}
-async function daRun(force){if(DA.busy)return;if(!force&&DA.at&&Date.now()-DA.at<30*60000)return;DA.busy=true;daPaint();
+async function daRun(force){if(DA.busy)return;if(!force&&DA.at&&Date.now()-DA.at<30*60000&&!daStale().length)return;
+ const inp=daInputs();
+ /* do not write the analysis before crypto & gold arrive (up to 20 s after load) — that was the source of «no live crypto/gold data» next to live BTC/ounce prices */
+ if(!force&&(!inp.btc||!inp.xau)&&Date.now()-DA.boot<20000){if(!DA.wait){DA.wait=setTimeout(()=>{DA.wait=null;daRun(false);},2500);}daPaint();return;}
+ if(!force&&DA.at&&daStale().length){if(DA.auto>=1)return;DA.auto++;}
+ DA.busy=true;daPaint();
  const keep=AI.msgs;AI.msgs=[];let p;try{p=aiRun(DA_Q);}finally{AI.msgs=keep;}
  let txt;try{txt=await p;}catch(e){txt=aiOffline(DA_Q);AI.src="آفلاین";}
- DA.txt=txt;DA.src=AI.src||"آفلاین";DA.at=Date.now();DA.busy=false;daPaint();}
-window.daRun=daRun;
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#daRef"))daRun(true);});
+ DA.txt=txt;DA.inp=inp;DA.src=AI.src||"آفلاین";DA.at=Date.now();DA.busy=false;daPaint();}
+window.daRun=daRun;window.daInputs=daInputs;
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#daRef,#daRef2"))daRun(true);});
+document.addEventListener("tick",()=>{if(S.tab==="dash"&&DA.at&&!DA.busy&&daStale().length&&DA.auto<1)daRun(false);});
 (()=>{const o=R.dash;R.dash=()=>card("✦ تحلیل امروز",`<div id="daBox" class="dabox" data-keep>${daInner()}</div>`,"da")+o();})();
 (()=>{const o=bindView;bindView=function(t){o(t);if(t==="dash")daRun(false);};})();
 /* every render of tab t into #view notifies module hooks */

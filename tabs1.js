@@ -36,7 +36,7 @@ R.dash=()=>{const f=BAKED.fx,m=mood();const top=(S.mk||[]).slice(0,30);const sor
  ${card("سنج ریسک",`<div class="meter"><i style="right:${50-m.s*25}%"></i></div><p>${m.lbl}</p>`)}
  <div class="grid2">${card("بیشترین رشد",sorted.slice(0,5).map(c=>`<div class="kv"><span>${c.symbol.toUpperCase()}</span><b>$${nf(c.current_price)}</b><span class="up">${pct(c.price_change_percentage_24h,1)}</span></div>`).join(""))}
  ${card("بیشترین افت",sorted.slice(-5).reverse().map(c=>`<div class="kv"><span>${c.symbol.toUpperCase()}</span><b>$${nf(c.current_price)}</b><span class="dn">${pct(c.price_change_percentage_24h,1)}</span></div>`).join(""))}</div>
- ${card("پیک‌های امروز بورس "+bakedB(),BAKED.picks.map(p=>`<div class="kv"><span>${p.s}</span><b>${nf(p.p,0)} ریال</b><span class="up">${pct(p.ch,1)}</span><span>${fa(p.c)}/۵</span></div>`).join(""))}
+ ${card("پیک‌های امروز بورس "+bakedB(),BAKED.picks.map(p=>`<div class="kv"><span>${p.s}</span><b>${nf(p.p,0)} ریال <small class="mut">پایانی</small></b><span class="up">${pct(p.ch,1)}</span><span>${fa(p.c)}/۵</span></div>`).join(""))}
  ${card("سلامت منابع داده",Object.keys(SRCNAMES).filter(k=>S.src[k]).map(k=>`<div class="kv"><span>${SRCNAMES[k]}</span><b class="${S.src[k]==="ناموفق"?"dn":"up"}">${S.src[k]}</b>${S.srcErr[k]?`<small>آخرین خطا: ${S.srcErr[k]}</small>`:""}</div>`).join("")||"در حال اتصال…")}
  ${card("تقویم امروز",`<div id="calList">${S.cal.map((c,i)=>`<div class="kv"><span>${fa(c[0])}</span><b>${c[1]}</b><button class="x" data-delcal="${i}">✕</button></div>`).join("")}</div><div class="form"><input id="calT" placeholder="ساعت"><input id="calE" placeholder="رویداد (مثلاً CPI آمریکا)"><button id="calAdd">افزودن</button></div>`)}`;};
 S.cal=BAKED.calendar.slice();

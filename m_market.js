@@ -163,14 +163,15 @@ function pickBadge(){const b=B();if(tseOpen()){if(LP.at&&Date.now()-LP.at<180000
  return `<span class="bdg baked">بازار بسته · داده ${ESC(b.asOf||"")}</span>`;}
 const keep=(n,h,c)=>{if(!n)return;n.setAttribute("data-keep","");if(n.innerHTML!==h)n.innerHTML=h;if(c!=null&&n.className!==c)n.className=c;};
 function liveFor(sym){const d=LP.data[sym];return d&&tseOpen()&&Date.now()-d.at<180000?d:null;}
+function b0(){return B()||{};}
 function applyPicks(){const v=byId("view");if(!v)return;const tab=tabNow();
  if(tab==="tse"){const h2=[...v.querySelectorAll("h2.sec")].find(h=>/۵\s*سهم/.test(h.textContent));if(h2){if(!h2.dataset.mmT)h2.dataset.mmT=h2.textContent.replace(/\s*(زنده|بازار بسته|زنده در دسترس نیست|در حال اتصال)[\s\S]*$/,"").trim();keep(h2,ESC(h2.dataset.mmT)+" "+pickBadge());}
   v.querySelectorAll("section.card.pick").forEach(sec=>{const nb=sec.querySelector(".ph b.big");if(!nb)return;const d=liveFor(nb.textContent.trim());if(!d)return;
    keep(sec.querySelector(".ph > span"),`${PCT(d.change,1)} <span class="bdg live">زنده ${hm(d.at)}</span>`,CLS(d.change));
-   const kv=[...sec.querySelectorAll(".kv")].find(k=>{const s=k.querySelector("span");return s&&s.textContent.trim()==="قیمت";});if(kv)keep(kv.querySelector("b"),NF(d.price,0)+" ریال");});}
+   const kv=[...sec.querySelectorAll(".kv")].find(k=>{const s=k.querySelector("span");return s&&s.textContent.trim()==="قیمت";});if(kv)keep(kv.querySelector("b"),NF(d.price,0)+" ریال");const bp=(B().picks||[]).find(p=>p.s===nb.textContent.trim());keep(sec.querySelector(".pxkind"),"آخرین معامله · زنده "+hm(d.at)+" · TSETMC"+(bp?" (پایانی ذخیره‌شده "+NF(bp.p,0)+" ریال · "+ESC(b0().asOf||"")+")":""),"pxkind mut");});}
  if(tab==="dash"){const sec=[...v.querySelectorAll("section.card")].find(s=>{const h=s.querySelector("h3");return h&&/^پیک‌های امروز بورس/.test(h.textContent.trim());});if(!sec)return;
   keep(sec.querySelector("h3"),"پیک‌های امروز بورس "+pickBadge());
-  sec.querySelectorAll(".kv").forEach(r=>{const s=r.querySelector("span");if(!s)return;const d=liveFor(s.textContent.trim());if(!d)return;keep(r.querySelector("b"),NF(d.price,0)+" ریال");const sp=r.querySelectorAll("span")[1];if(sp)keep(sp,PCT(d.change,1),CLS(d.change));});}}
+  sec.querySelectorAll(".kv").forEach(r=>{const s=r.querySelector("span");if(!s)return;const d=liveFor(s.textContent.trim());if(!d)return;keep(r.querySelector("b"),NF(d.price,0)+" ریال <small class=\"mut\">آخرین معامله</small>");const sp=r.querySelectorAll("span")[1];if(sp)keep(sp,PCT(d.change,1),CLS(d.change));});}}
 
 /* =====================================================================
    7) SOURCE HEALTH + domestic probes + domestic fear/greed proxy

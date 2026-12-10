@@ -895,3 +895,12 @@ body{background-image:radial-gradient(80% 40% at 100% 0%,color-mix(in srgb,var(-
 #view.home>[data-home=more]{grid-column:1/-1}
 @media (min-width:600px){#view.home>.card.cb-dash[data-home=bub]{grid-column:1/-1}}
 @media (min-width:1024px){#view.home>.card.cb-dash[data-home=bub]{grid-column:span 7;grid-row:span 3}}
+
+/* ---- accessibility fixes: solid fallbacks under gradients, 12px minimum, no clipped labels ---- */
+.top h1{color:var(--tx);-webkit-text-fill-color:transparent}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.top h1{-webkit-text-fill-color:var(--tx)}}
+.ask,.form button,.acts button,#scanGo,.bar button,#aiGo,.aibar button,#aiFab,#irGo,#drGo,#scGo,#advGo,#aiSave,.rs-btn{background-color:var(--acc-fill)}
+#sheet .in,#aiSheet .in{background-color:var(--s1)}
+main .cb-ps,body .cb-hd small{font-size:12px}
+.ov-src>span:first-child{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.sr{position:absolute;width:auto;height:auto;overflow:visible;clip:auto;clip-path:inset(50%);white-space:nowrap}

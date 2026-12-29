@@ -1,7 +1,7 @@
 /* Romon toolbox core: data, formatting, indicators, live feeds, chart */
 var BAKED=window.BAKED={
- asOf:"۲۵ آذر ۱۴۰۵، ۰۸:۴۰ تهران",
- fx:{usd:286950,usdLow:286950,usdHigh:286950,usdt:290041,eur:308200,g18:25174290,emami:252000000,azadi:245000000,half:130500000,quarter:72000000,gerami:36000000,ounce:3686.40,mesghal:109050000,mesghalBubble:-1.06},
+ asOf:"۸ دی ۱۴۰۵، ۰۸:۳۰ تهران",
+ fx:{usd:292700,usdLow:292700,usdHigh:292700,usdt:294483,eur:312200,g18:24696430,emami:249000000,azadi:243500000,half:130500000,quarter:72000000,gerami:36000000,ounce:3605.52,mesghal:106980000,mesghalBubble:-2.72},
  tse:{total:[10191826,95367,0.94],eq:[3176002,41592,1.33],fara:[94817,760,0.81],valueHemat:67,state:"بسته"},
  picks:[
   {s:"قلرست",n:"قند لرستان",p:35320,ch:3,c:5,pe:7.5,spe:11.3,g:77,v:2.7,inf:21.2,bp:6.1,q:1,link:"https://www.tsetmc.com/instInfo/56820995669577571",cl:[27460,28270,29110,29980,29980,30870,31790,32740,32420,32420,32420,31170,31170,31170,31170,30510,29700,29880,29560,29700,30540,31450,31450,31450,31450,31450,32390,33360,34300,35320]},
@@ -15,7 +15,7 @@ var BAKED=window.BAKED={
  radar:[["TRXUSDT",4,"حجم ۰٫۷×، بالای EMA20 و EMA50؛ حجم رد"],["LTCUSDT",4,"حجم ۰٫۷×، بالای EMA20 و EMA50؛ حجم رد"],["JSTUSDT",3,"حجم ۰٫۴×، بالای EMA20 و EMA50؛ حجم رد"],["HYPEUSDT",3,"حجم ۱٫۲×، بالای EMA20 و EMA50"]],
  ime:{billet:94001,rebar:116061,hrc:137172,cu:2838739,weekT:3220177,weekHemat:170.5,cementWeekT:1200448,cementWeekHemat:5.4,todayT:2591968,todayCement:862896,kish:174952},
  cement:{offer:1.22,demand:1.74,demandCh:8,offerCh:-3,ytd:50.1,ytdCh:18,bulkBase:3.49,bulk:3.8,bulkW:8.5,bagBase:4.8,bag:5.3,bagW:8,bulkY:98,bagY:136,lead:[["ممتازان","فله",43],["فارس","پاکتی",21]],pozz:[4777815,4.6,1.78],blend:[4817187,2.86,1.68,15.2,153]},
- calendar:[["۰۸:۴۵","شروع معاملات گواهی‌های سپرده کشاورزی (تا ۱۵:۰۰)"],["۰۹:۰۰","بازگشایی بورس تهران و فرابورس (تا ۱۲:۳۰)"],["۱۰:۰۰","تالار بورس کالا: عرضه شمش بلوم، مولیبدن و تیرآهن در تالار صنعتی؛ عرضه خودرو (آریسان ۲)"],["۱۲:۰۰","شروع معاملات گواهی‌های طلا، نقره و فلزات (تا ۱۸:۰۰)"],["۲۸ آذر","سررسید بعدی اختیار معامله"]],
+ calendar:[["۰۸:۴۵","شروع معاملات گواهی‌های سپرده کشاورزی (تا ۱۵:۰۰)"],["۰۹:۰۰","بازگشایی بورس تهران و فرابورس (تا ۱۲:۳۰)"],["۱۰:۰۰","تالار بورس کالا: عرضه‌های تالار صنعتی و سیمان"],["۱۲:۰۰","شروع معاملات گواهی‌های طلا، نقره و فلزات (تا ۱۸:۰۰)"]],
  sources:"tsetmc.com · alanchand.com · bon-bast.com · eghtesadnews · tasnimnews · Binance · OKX · CoinGecko · alternative.me · gold-api.com · bitpin.ir"
 };
 const S={px:{},tk:{},xau:null,xag:null,xauHist:[],irt:{},usdtIrt:null,global:null,mk:[],fng:null,fngHist:[],okx:{},ws:"off",last:{},en:false,theme:"dark",fs:16,

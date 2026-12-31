@@ -1,7 +1,7 @@
 /* Romon toolbox core: data, formatting, indicators, live feeds, chart */
 var BAKED=window.BAKED={
- asOf:"۹ دی ۱۴۰۵، ۱۵:۳۰ تهران",
- fx:{usd:294700,usdLow:292950,usdHigh:295000,usdt:298082,eur:312600,g18:25107350,emami:255500000,azadi:249000000,half:130900000,quarter:72200000,gerami:37000000,ounce:3538.12,mesghal:108760000,mesghalBubble:0.1},
+ asOf:"۱۰ دی ۱۴۰۵، ۰۸:۳۰ تهران",
+ fx:{usd:296100,usdLow:296100,usdHigh:296100,usdt:301643,eur:313700,g18:25382060,emami:255000000,azadi:249000000,half:130700000,quarter:71800000,gerami:37000000,ounce:3577.31,mesghal:109950000,mesghalBubble:-0.39},
  tse:{total:[11799878,193816,1.67],eq:[3653299,28078,0.77],fara:[112448,1871,1.69],valueHemat:87,state:"بسته"},
  picks:[
   {s:"قلرست",n:"قند لرستان",p:35320,ch:3,c:5,pe:7.5,spe:11.3,g:77,v:2.7,inf:21.2,bp:6.1,q:1,link:"https://www.tsetmc.com/instInfo/56820995669577571",cl:[27460,28270,29110,29980,29980,30870,31790,32740,32420,32420,32420,31170,31170,31170,31170,30510,29700,29880,29560,29700,30540,31450,31450,31450,31450,31450,32390,33360,34300,35320]},
@@ -14,9 +14,9 @@ var BAKED=window.BAKED={
  track:{stock:[54,96,10],crypto:[75,24,-9.2],fut:[8,32,12,20]},
  lessons:["بورس: صف قفل با قدرت خریدار بالای ۴ بهترین نشانه؛ قدرت خریدار زیر ۱ با صف فروش (شبریز، غشهداب) یعنی ریسک شکست صف.","کریپتو: ۵ معیار در روز ریزش BTC بی‌اثر است؛ فیلتر جهت BTC و تازه‌پامپ هنوز در غربالگر نیست.","کریپتو: حجم ردشده و استیبل‌کوین‌ها باید حذف شوند."],
  radar:[["TRXUSDT",4,"حجم ۰٫۷×، بالای EMA20 و EMA50؛ حجم رد"],["LTCUSDT",4,"حجم ۰٫۷×، بالای EMA20 و EMA50؛ حجم رد"],["JSTUSDT",3,"حجم ۰٫۴×، بالای EMA20 و EMA50؛ حجم رد"],["HYPEUSDT",3,"حجم ۱٫۲×، بالای EMA20 و EMA50"]],
- ime:{billet:94588,rebar:114202,hrc:152932,cu:2945278,weekT:3220177,weekHemat:170.5,cementWeekT:1200448,cementWeekHemat:5.4,todayT:2591968,todayCement:862896,kish:174952},
+ ime:{billet:94588,rebar:114181,hrc:152203,cu:2945278,weekT:3220177,weekHemat:170.5,cementWeekT:1200448,cementWeekHemat:5.4,todayT:2591968,todayCement:862896,kish:174952},
  cement:{offer:1.22,demand:1.74,demandCh:8,offerCh:-3,ytd:50.1,ytdCh:18,bulkBase:3.49,bulk:3.8,bulkW:8.5,bagBase:4.8,bag:5.3,bagW:8,bulkY:98,bagY:136,lead:[["ممتازان","فله",43],["فارس","پاکتی",21]],pozz:[4777815,4.6,1.78],blend:[4817187,2.86,1.68,15.2,153]},
- calendar:[["۰۸:۴۵","شروع معاملات گواهی‌های سپرده کشاورزی (تا ۱۵:۰۰)"],["۰۹:۰۰","بازگشایی بورس تهران و فرابورس (تا ۱۲:۳۰)"],["۱۰:۰۰","تالار بورس کالا: عرضه ۴۵۴ هزار تن (صنعتی ۱۸۴ هزار تن، کیش ۱۵۴ هزار تن)؛ میلگرد جهان فولاد سیرجان"],["۱۲:۰۰","شروع معاملات گواهی‌های طلا، نقره و فلزات (تا ۱۸:۰۰)"],["۱۲:۳۰","پایان معاملات؛ شاخص کل ۱۱٫۸ میلیون (+۱٫۶۷٪)"]],
+ calendar:[["۱۲:۰۰","پنجشنبه: بورس تهران، فرابورس و تالار فیزیکی بورس کالا تعطیل؛ فقط گواهی‌های سپرده کالایی (تا ۱۵:۰۰)"],["۱۲:۰۰","شروع معاملات گواهی‌های طلا، نقره و فلزات (تا ۱۵:۰۰)"],["۱۵:۰۰","پایان معاملات گواهی‌ها؛ بورس تهران شنبه ۱۲ دی باز می‌شود"],["—","سررسید بعدی اختیار معامله: ۲۰ دی"]],
  sources:"tsetmc.com · alanchand.com · bon-bast.com · eghtesadnews · tasnimnews · Binance · OKX · CoinGecko · alternative.me · gold-api.com · bitpin.ir"
 };
 const S={px:{},tk:{},xau:null,xag:null,xauHist:[],irt:{},usdtIrt:null,global:null,mk:[],fng:null,fngHist:[],okx:{},ws:"off",last:{},en:false,theme:"dark",fs:16,

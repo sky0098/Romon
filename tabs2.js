@@ -296,20 +296,20 @@ softUpdate=function(){ticker();const t=S.tab;if(t==="trade"){if($("#scanAt"))$("
  if(["dash","hold","macro","tse","ime","risk"].includes(t)){const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.nodeName)&&$("#view").contains(ae))return;patchView();}};
 
 /* ===== v4: IME deposit certificates tab ===== */
-const BCERT={asOf:"۹ دی ۱۴۰۵، ۱۵:۲۹",asOfKind:"آخرین معامله",src:"چشم‌بورس",value:"۲٫۲ همت",realIn:"−۲ میلیارد تومان",list:[
- {k:"gold",id:"27501",s:"GoldBar",n:"شمش طلا",u:"۰٫۱ گرم",pc:3350000,up:33500000,ul:"هر گرم",kind:"last",last:3350000,ch:-0.04,c30:-2.05,val:"۱٫۴ همت",inv:332660248,invCh:108558,grp:"m"},
- {k:"silver",id:"35945",s:"SilverBar",n:"شمش نقره",u:"۱ گرم",pc:412500,up:412500,ul:"هر گرم",kind:"last",last:412500,ch:1.6,c30:-4.94,val:"۵۹۵ میلیارد",inv:169498470,invCh:816946,grp:"m"},
- {k:"coin",id:"32300",s:"GoldCoin",n:"سکه طلا",u:"۱/۱۰۰۰ سکه (از ۱۴ آذر ÷۱۰۰۰)",pc:253000,up:253000,ul:"هر گواهی",kind:"last",last:253000,ch:0.12,c30:null,val:"۱۲۸ میلیارد",inv:479082000,invCh:159000,grp:"m"},
- {k:"copper",id:"44055",s:"CopperCthd",n:"مس کاتد",u:"۱ کیلوگرم",pc:2841000,up:2841000,ul:"هر کیلو",kind:"last",last:2841000,ch:0.1,c30:-4.94,val:"۳۹٫۵ میلیارد",inv:5981264,invCh:-55,grp:"b"},
- {k:"bitumen",id:"44056",s:"Bitumen",n:"قیر",u:"۱ کیلوگرم",pc:90585,up:90585,ul:"هر کیلو",kind:"last",last:90585,ch:-3.27,c30:-21.73,val:"۷٫۹ میلیارد",inv:24000000,invCh:10000000,grp:"i"},
- {k:"rebar",id:"44059",s:"SteelRebar",n:"میلگرد",u:"۱ کیلوگرم",pc:100000,up:100000,ul:"هر کیلو",kind:"last",last:100000,ch:-1.22,c30:-7.41,val:"۷٫۳ میلیارد",inv:29588513,invCh:0,grp:"i"},
- {k:"pista",id:"50956",s:"PistaCL",n:"پسته",u:"۱ کیلوگرم",pc:2999996,up:2999996,ul:"هر کیلو",kind:"last",last:2999996,ch:0.09,c30:-9.81,val:"۱۱٫۲ میلیارد",inv:154187,invCh:0,grp:"a"},
- {k:"zinc",id:"44060",s:"ZincIngot",n:"شمش روی",u:"۱ کیلوگرم",pc:760500,up:760500,ul:"هر کیلو",kind:"last",last:760500,ch:-0.05,c30:2.77,val:"۴٫۸ میلیارد",inv:2300417,invCh:0,grp:"b"},
- {k:"pellet",id:"44058",s:"IronOrePlt",n:"گندله سنگ آهن",u:"۱ کیلوگرم",pc:18900,up:18900,ul:"هر کیلو",kind:"last",last:18900,ch:-1.4,c30:-4.21,val:"۲٫۳ میلیارد",inv:264722728,invCh:0,grp:"i"},
- {k:"cuco",id:"53798",s:"CopperCo",n:"کنسانتره مس",u:"۱ کیلوگرم",pc:595147,up:595147,ul:"هر کیلو",kind:"last",last:595147,ch:0.87,c30:-13.62,val:"۱۱۸ میلیون",inv:10000000,invCh:0,grp:"b"},
- {k:"lead",id:"49920",s:"LeadIngot",n:"شمش سرب",u:"۱ کیلوگرم",pc:436017,up:436017,ul:"هر کیلو",kind:"last",last:436017,ch:1.35,c30:-8.66,val:"۳۵۶ میلیون",inv:625834,invCh:0,grp:"b"},
- {k:"mox",id:"53797",s:"MOX",n:"اکسید مولیبدن",u:"۱ کیلوگرم",pc:11510101,up:11510101,ul:"هر کیلو",kind:"last",last:11510101,ch:0.08,c30:-6.04,val:"۳۴۵ میلیون",inv:150000,invCh:0,grp:"b"},
- {k:"fennel",id:"",s:"Fennel0609",n:"رازیانه",u:"۱ گواهی",pc:560002,up:560002,ul:"هر گواهی",kind:"last",last:560002,ch:-2.47,c30:null,val:"۹۸۷ میلیون",inv:47580,invCh:6200,grp:"a"},
+const BCERT={asOf:"۹ دی ۱۴۰۵، ۱۷:۵۹",asOfKind:"آخرین معامله",src:"چشم‌بورس",value:"۳٫۲ همت",realIn:"+۸۲٫۱ میلیارد تومان",list:[
+ {k:"gold",id:"27501",s:"GoldBar",n:"شمش طلا",u:"۰٫۱ گرم",pc:3342000,up:33420000,ul:"هر گرم",kind:"last",last:3342000,ch:-0.28,c30:-1.91,val:"۲٫۱ همت",inv:332863097,invCh:311407,grp:"m"},
+ {k:"silver",id:"35945",s:"SilverBar",n:"شمش نقره",u:"۱ گرم",pc:410794,up:410794,ul:"هر گرم",kind:"last",last:410794,ch:1.18,c30:-6.19,val:"۷۶۶ میلیارد",inv:169490174,invCh:808650,grp:"m"},
+ {k:"coin",id:"32300",s:"GoldCoin",n:"سکه طلا",u:"۱/۱۰۰۰ سکه (از ۱۴ آذر ÷۱۰۰۰)",pc:252700,up:252700,ul:"هر گواهی",kind:"last",last:252700,ch:0.0,c30:-2.43,val:"۲۳۵ میلیارد",inv:479082000,invCh:159000,grp:"m"},
+ {k:"copper",id:"44055",s:"CopperCthd",n:"مس کاتد",u:"۱ کیلوگرم",pc:2840000,up:2840000,ul:"هر کیلو",kind:"last",last:2840000,ch:0.06,c30:-5.96,val:"۵۷٫۴ میلیارد",inv:5981107,invCh:-212,grp:"b"},
+ {k:"bitumen",id:"44056",s:"Bitumen",n:"قیر",u:"۱ کیلوگرم",pc:90465,up:90465,ul:"هر کیلو",kind:"last",last:90465,ch:-3.4,c30:-19.8,val:"۹٫۵ میلیارد",inv:24000000,invCh:10000000,grp:"i"},
+ {k:"rebar",id:"44059",s:"SteelRebar",n:"میلگرد",u:"۱ کیلوگرم",pc:100083,up:100083,ul:"هر کیلو",kind:"last",last:100083,ch:-1.14,c30:-6.46,val:"۸٫۷ میلیارد",inv:29588513,invCh:0,grp:"i"},
+ {k:"pista",id:"50956",s:"PistaCL",n:"پسته",u:"۱ کیلوگرم",pc:3000001,up:3000001,ul:"هر کیلو",kind:"last",last:3000001,ch:0.09,c30:-11.11,val:"۱۲٫۱ میلیارد",inv:154187,invCh:0,grp:"a"},
+ {k:"zinc",id:"44060",s:"ZincIngot",n:"شمش روی",u:"۱ کیلوگرم",pc:763488,up:763488,ul:"هر کیلو",kind:"last",last:763488,ch:0.34,c30:1.8,val:"۶٫۲ میلیارد",inv:2300417,invCh:0,grp:"b"},
+ {k:"pellet",id:"44058",s:"IronOrePlt",n:"گندله سنگ آهن",u:"۱ کیلوگرم",pc:18729,up:18729,ul:"هر کیلو",kind:"last",last:18729,ch:-2.29,c30:-4.49,val:"۴٫۱ میلیارد",inv:264722728,invCh:0,grp:"i"},
+ {k:"cuco",id:"53798",s:"CopperCo",n:"کنسانتره مس",u:"۱ کیلوگرم",pc:609997,up:609997,ul:"هر کیلو",kind:"last",last:609997,ch:3.39,c30:-7.01,val:"۳۹۳ میلیون",inv:10000000,invCh:0,grp:"b"},
+ {k:"lead",id:"49920",s:"LeadIngot",n:"شمش سرب",u:"۱ کیلوگرم",pc:446999,up:446999,ul:"هر کیلو",kind:"last",last:446999,ch:3.9,c30:-5.89,val:"۶۵۳ میلیون",inv:625834,invCh:0,grp:"b"},
+ {k:"mox",id:"53797",s:"MOX",n:"اکسید مولیبدن",u:"۱ کیلوگرم",pc:11515000,up:11515000,ul:"هر کیلو",kind:"last",last:11515000,ch:0.12,c30:-6.31,val:"۳۹۱ میلیون",inv:150000,invCh:0,grp:"b"},
+ {k:"fennel",id:"",s:"Fennel0609",n:"رازیانه",u:"۱ گواهی",pc:567989,up:567989,ul:"هر گواهی",kind:"last",last:567989,ch:-1.08,c30:null,val:"۱٫۳ میلیارد",inv:47580,invCh:6200,grp:"a"},
  {k:"saffron",id:"53304",s:"زعف0610پ08",n:"زعفران نگین",u:"۱ گرم",pc:280127,up:280127,ul:"هر گرم",kind:"close",last:280000,ch:-0.19,c30:null,val:"۹۴٫۴ میلیارد",inv:null,invCh:null,grp:"a"},
  {k:"kmc",id:"44057",s:"KMCT9",n:"وانت KMC تی۹",u:"۱/۱۰۰۰۰ دستگاه",pc:1157588,up:1157588,ul:"هر گواهی",kind:"close",last:1157588,ch:-1.0,c30:-20.19,val:"۵۶۳ میلیون",inv:null,invCh:null,grp:"i"}]};
 window.BCERT=window.BCERT||BCERT;

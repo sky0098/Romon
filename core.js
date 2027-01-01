@@ -1,7 +1,7 @@
 /* Romon toolbox core: data, formatting, indicators, live feeds, chart */
 var BAKED=window.BAKED={
- asOf:"۱۱ دی ۱۴۰۵، ۰۸:۳۰ تهران",
- fx:{usd:296100,usdLow:296100,usdHigh:296100,usdt:301643,eur:313700,g18:25382060,emami:255000000,azadi:249000000,half:130700000,quarter:71800000,gerami:37000000,ounce:3577.31,mesghal:109950000,mesghalBubble:-0.39},
+ asOf:"۱۱ دی ۱۴۰۵، ۱۵:۳۰ تهران",
+ fx:{usd:298600,usdLow:298600,usdHigh:298600,usdt:302728,eur:314800,g18:25208920,emami:257000000,azadi:249000000,half:133000000,quarter:73000000,gerami:37000000,ounce:3576.87,mesghal:109200000,mesghalBubble:-1.89},
  tse:{total:[11799878,193816,1.67],eq:[3653299,28078,0.77],fara:[112448,1871,1.69],valueHemat:87,state:"بسته"},
  picks:[
   {s:"قلرست",n:"قند لرستان",p:35320,ch:3,c:5,pe:7.5,spe:11.3,g:77,v:2.7,inf:21.2,bp:6.1,q:1,link:"https://www.tsetmc.com/instInfo/56820995669577571",cl:[27460,28270,29110,29980,29980,30870,31790,32740,32420,32420,32420,31170,31170,31170,31170,30510,29700,29880,29560,29700,30540,31450,31450,31450,31450,31450,32390,33360,34300,35320]},
